@@ -85,6 +85,8 @@ so a figure cannot bleed further than this whatever margins it is given.
 
 Height is capped at 6.9in (6.4in for wide figures) so a tall diagram never
 pushes its own caption onto the next page.
+A tall raster that reaches the cap is drawn at its own aspect inside it,
+narrower than the column, never stretched to the column's width.
 
 ## Raster figures
 
@@ -96,7 +98,7 @@ and the build says so rather than passing it silently.**
 | What the builder reads | From | Reported as |
 |---|---|---|
 | Aspect, so a wide raster takes the bleed measure | The pixel dimensions | Nothing; it just applies, as it does for a viewBox |
-| Effective print resolution | Pixel width ÷ the measure it prints at | A warning under **150 DPI** |
+| Effective print resolution | Pixel width ÷ the width it prints at: the measure, or less for a raster tall enough to reach the height cap | A warning under **150 DPI** |
 | The size of the text inside it | **Nothing. It cannot.** | Listed as *not checked* against the 8pt floor |
 
 The third row is the one to understand. `MIN_LEGIBLE_PT` works by reading the
