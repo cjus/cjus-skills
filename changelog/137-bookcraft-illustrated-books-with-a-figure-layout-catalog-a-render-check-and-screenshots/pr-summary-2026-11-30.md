@@ -108,7 +108,7 @@ All seven phases in `PLAN.md` are delivered, and every acceptance item copied fr
 
 ## Impact assessment
 
-- **Size:** 41 files changed, about 2,640 lines added and 21 removed. About 400 of the additions are this plan folder.
+- **Size:** 43 files changed, 2,922 lines added and 21 removed, before the close's own commit. About 530 of the additions are this plan folder: plan, changelog, this summary and two reviews.
 - **Dependencies:** none added. Both scripts use the Playwright Chromium the binder already installs, and the fixtures read PNG and PDF files with the stdlib and the existing `pypdf`.
 - **Breaking changes:** none for a book without the key. Two binder behaviours change for existing books:
   - a raster figure taller than about 1.15:1 now prints at its own aspect, narrower than the column, where it used to be stretched;

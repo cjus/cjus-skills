@@ -19,14 +19,15 @@ refresh status only; newly discovered work goes under `## Deferred`, never as ne
 - [x] Phase 6: raster stretch — `object-fit: contain` on `figure.figure > img` in `build-book.py`, plus a tall-raster aspect fixture
 - [x] Phase 7: housekeeping — plugin README, version bump, changelog entry
 
-- The binder's SVG legibility check ignores the 6.9in height cap (`build-book.py:svg_legibility`), so a tall SVG can pass the 8pt check and print under it. Found by the 2026-11-30 review; it predates this branch. `render-figures.py` now renders under the cap, so the PNG shows the true size even where the bind's check does not.
-- `crop-screens.py` frames a capture whose bytes do not decode as an image, and reports it `ok`. Its header gives a size, so it passes validation. Found by the 2026-11-30 review.
-
 ## Deferred
 
 - A bind-time warning for a text diagram left in a book declaring `"rich"`. Telling a drawing from program output needs a heuristic, such as box-drawing characters or `-->` in a fence with no language, and a false positive on real output would be noise. Phase 2 leaves the check to reading the chapters. (Meant to be recorded in Phase 2; the edit that should have added this section did nothing, and the 2026-11-30 review round caught it.)
 - The binder's SVG legibility check ignores the 6.9in height cap (`build-book.py:svg_legibility`), so a tall SVG can pass the 8pt check and print under it. Found by the 2026-11-30 review; it predates this branch. `render-figures.py` now renders under the cap, so the PNG shows the true size even where the bind's check does not.
 - `crop-screens.py` frames a capture whose bytes do not decode as an image, and reports it `ok`. Its header gives a size, so it passes validation. Found by the 2026-11-30 review.
+- `render-figures.py`'s `unique()` treats names differing only by case as distinct, so on macOS one figure's PNGs replace another's and the run still reports both rendered. Nothing is lost, since renders are rebuilt each run, but one figure goes unseen. Found by the second close-gate review.
+- A crop name differing from its capture only by Unicode normalisation (accent encoding) may still pass the overwrite guard; not reproduced. A marker with `preserveAspectRatio="none"` or a keyword `refX` is mis-measured by the arrowhead check. A crop name holding a NUL character raises a traceback, not a FAIL line. All from the second close-gate review, which marked them DROP.
+
+**Triage at `/pr:close`, 2026-11-30:** the height-cap legibility item and the case-only `unique()` item are filed together as #139 (operator's choice). The rest are dropped.
 
 ## Open Questions
 
