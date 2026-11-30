@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # Bind book/, which sets book.json's labels, code_wrap and code_pt, and assert
-# that each one reaches every place it should.
+# that each one reaches every place it should. It also sets "figures": "rich",
+# which the bind must accept, since only the figure pass reads it.
 #
 # book/ numbers its own chapters: an introduction with an empty label, then 1,
 # 1.1 and 2, and an appendix the labels do not count. Chapter 1 holds a fenced
@@ -29,7 +30,8 @@
 #                  carries its part alone
 #   refusals       labels of the wrong length, a code_pt out of range and a
 #                  code_wrap that is not a boolean each stop the bind, naming
-#                  the key
+#                  the key; so do a misspelt "figures" and one that is not a
+#                  string
 #
 # The toolchain is optional on a laptop and required in CI, as in bind/: with no
 # venv or pdftotext this prints skip and exits 0, and --strict (implied by $CI)
@@ -251,5 +253,9 @@ refuse "a label that is not a string" 'cfg["labels"] = ["", 1, "1.1", "2"]' \
 refuse "a code_pt out of range" 'cfg["code_pt"] = 30' 'book.json "code_pt" takes'
 refuse "a code_wrap that is not a boolean" 'cfg["code_wrap"] = "yes"' \
   'book.json "code_wrap" must be true or false'
+refuse "a misspelt figures value" 'cfg["figures"] = "Rich"' \
+  'book.json "figures" must be "rich", or be left out'
+refuse "a figures value that is not a string" 'cfg["figures"] = True' \
+  'book.json "figures" must be "rich", or be left out'
 
 exit "$fails"

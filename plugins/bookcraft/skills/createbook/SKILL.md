@@ -449,7 +449,7 @@ It reads `OUTLINE.md` alone: every row marked re-openable names a file that is o
 
 **What it does not reach:** a row whose prose is wrong about a source it correctly names, and a row that contradicts a note elsewhere in `OUTLINE.md`. Both need a reader. Resolving the ledger narrows what the gate has to be read for; it does not replace reading it.
 
-Then show the source ledger, **the entries beside it as `assertions.sh list` prints them**, **the coverage ledger**, the chapter list, the title, the reader with **the knowledge boundary**, **the profile**, the output folder, whether the book is tagged, and the estimated read time (§ The read-time estimate). Say that the estimate is a floor, for the reason at § Sizing the book. Stop and wait.
+Then show the source ledger, **the entries beside it as `assertions.sh list` prints them**, **the coverage ledger**, the chapter list, the title, the reader with **the knowledge boundary**, **the profile**, the output folder, whether the book is tagged, whether it is illustrated (`"figures": "rich"`, § 4), and the estimated read time (§ The read-time estimate). Say that the estimate is a floor, for the reason at § Sizing the book. Stop and wait.
 
 **Where the book was researched, show the trusted-source list and the research ledger's size, and every disagreement the research found.** The operator approves the list, and settles each disagreement: the context wins in the prose unless they say otherwise, and their ruling becomes a `ruling` entry in `assertions.json`, by the `operator`. A disagreement inside the context is the operator's to settle too, since only they know which document is current.
 
@@ -535,6 +535,9 @@ This is the first of the skill's two blocking stops, and the sample at the end o
 |---|---|---|
 | `"slide_figures": "diagrams/slides"` | The book carries slide art in that folder | No slides; every image is a numbered figure |
 | `"cited_as": ["Field Guide"]` | A file that cites this book also cites another, and declares which (§ When the book supersedes one that already exists) | `check-references.sh` cannot match a declared file to this book, so it fails the file unread |
+| `"figures": "rich"` | The argument or the operator asks for diagrams, illustrations or screenshots | `/makebook`'s figure pass stays sparing: a figure only where a reader could not otherwise hold the shape |
+
+**`"figures": "rich"` makes the book an illustrated one, and only a request does that.** Write it when the argument asks for diagrams, illustrations or screenshots, or when the operator does at the gate (§ 3), and never because a subject seems visual. It changes nothing this skill writes: chapter agents draw a diagram in text exactly as `reference/primer.md § Explaining` says, under either setting. What it changes is `/makebook`'s figure pass, which then gives every concept with a shape a figure and redraws each text diagram as SVG (`makebook/SKILL.md` § Optional `book.json`). The only value is `"rich"`. The binder refuses any other, so a misspelling cannot leave the book with the sparse pass nobody asked for.
 
 **`"edition": "reading"` is in the template for a `guide` book, and left out of a `narration` one.** It is `/makebook`'s key (`makebook/SKILL.md § The reading edition`), and it only changes what a bind with no flag produces. A guide is handed to readers, and the paragraph tags and source rows are the operator's, so a guide binds the reading edition by default and the operator's copy is the one that takes a flag. A narration book leaves the key out and binds the default edition, with `--reading-edition` for the times you want the other. Where a guide's operator wants the tagged copy as the default, they drop the key.
 
@@ -771,7 +774,7 @@ ${CLAUDE_PLUGIN_ROOT}/scripts/bookcraft-python \
 
 **That binds at 14pt, which is `/makebook`'s default.** Say so when reporting the command, and name the two editions a reader might want instead: `--type-size 17` for large print and `--type-size 11.8` for a compact one. The page count between those two differs by nearly double. `makebook/SKILL.md` § Type size has the sizes.
 
-Do not run `/makebook` unless asked. Binding the PDF is a separate decision, and `/makebook`'s own procedure wants figures chosen against the finished chapters first.
+Do not run `/makebook` unless asked. Binding the PDF is a separate decision, and `/makebook`'s own procedure wants figures chosen against the finished chapters first. Where the book declares `"figures": "rich"`, say so: the text diagrams the chapters carry are drafts the figure pass will redraw as SVG, not the book's final figures.
 
 ## Adding to a book that already exists
 

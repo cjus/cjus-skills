@@ -4121,6 +4121,14 @@ def main(argv: list[str]) -> int:
                       f'add it to book.json "exclude" if it is not a chapter'
                       for f in book_model.strays(book)]
 
+    # "figures" steers the figure pass, not the bind, so nothing below reads it.
+    # It is checked here anyway: a misspelt value would otherwise read as absent,
+    # and the book would ship with the sparse figure pass nobody chose.
+    if "figures" in cfg and cfg["figures"] != "rich":
+        print(f'error: book.json "figures" must be "rich", or be left out, '
+              f'not: {cfg["figures"]!r}', file=sys.stderr)
+        return 1
+
     # The flag wins; else book.json; else the default edition.
     declared_edition = cfg.get("edition", "default")
     if declared_edition not in ("default", "reading"):
