@@ -270,6 +270,16 @@ what lets the skill be handed to someone else and just work.
 sizing arithmetic, the palette, the required accessibility scaffolding, and a
 checklist. `references/figure-template.svg` is a copy-and-edit starting point.
 
+**Then pick a layout from `references/figure-patterns.md`.** It catalogs ten
+layouts that have worked in a bound book, such as a path with gates and exits,
+a two-sided swimlane, nested scope and a status map. Each has a template under
+`references/patterns/`. The catalog also fixes the geometry for a 720-wide
+viewBox, with at least 28px between any two boxes an arrow joins, and what each
+mark means: blue for a step, amber for a gate or a sign-off, dashed grey for a
+way off the main path or something not built yet, and red only with a word or
+an X. Every figure in a book should use the same marks, and an illustrated
+book draws enough figures for that to matter.
+
 The one rule worth repeating here: **an SVG scales to the column, so the font
 size you write is not the size that prints.** A 14px label in a 1280-wide
 viewBox renders at about 4.5pt, which no one can read. Design at a viewBox width

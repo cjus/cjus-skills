@@ -1,0 +1,43 @@
+<!-- Template: converging sources (figure-patterns.md).
+     Copy it, rename the cs- ids, and replace the labels. Geometry, type
+     sizes and what each mark means are in figure-patterns.md. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 280" width="720" height="280"
+     role="img" aria-labelledby="cs-t cs-d">
+  <title id="cs-t">Several sources feed one result</title>
+  <desc id="cs-d">Three source boxes stacked on the left. A line from each joins a single vertical bar, and one arrow leads from the bar to the result on the right.</desc>
+
+  <style>
+    .hd   { font: 700 15px "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .08em; }
+    .role { font: 700 14px "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .06em; }
+    .lbl  { font: 400 15px "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .cd   { font: 400 15px "SF Mono", Menlo, Consolas, monospace; }
+    .note { font: italic 400 14px "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .ink  { fill: #1F2937; }
+    .mid  { fill: #4B5563; }
+    .bad  { fill: #B4261E; }
+  </style>
+
+  <defs>
+    <!-- userSpaceOnUse keeps the head 10px long whatever the stroke width -->
+    <marker id="cs-arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#6B7280"/>
+    </marker>
+  </defs>
+
+  <rect width="720" height="280" fill="#FFFFFF"/>
+
+  <!-- the sources -->
+  <rect x="24" y="32" width="180" height="52" rx="6" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+  <text class="lbl ink" x="114" y="63" text-anchor="middle">Source one</text>
+  <rect x="24" y="116" width="180" height="52" rx="6" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+  <text class="lbl ink" x="114" y="147" text-anchor="middle">Source two</text>
+  <rect x="24" y="200" width="180" height="52" rx="6" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+  <text class="lbl ink" x="114" y="231" text-anchor="middle">Source three</text>
+
+  <!-- the lines meet on a bar, so one arrowhead lands on the result instead of three -->
+  <path d="M204,58 H272 M204,142 H272 M204,226 H272 M272,58 V226" stroke="#6B7280" stroke-width="2" fill="none"/>
+  <path d="M272,142 H514" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#cs-arrow)"/>
+  <text class="note mid" x="393" y="132" text-anchor="middle">combined</text>
+  <rect x="516" y="116" width="180" height="52" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="606" y="147" text-anchor="middle">One result</text>
+</svg>

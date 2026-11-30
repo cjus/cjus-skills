@@ -1,0 +1,52 @@
+<!-- Template: steps by role (figure-patterns.md).
+     Copy it, rename the sr- ids, and replace the labels. Geometry, type
+     sizes and what each mark means are in figure-patterns.md. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 292" width="720" height="292"
+     role="img" aria-labelledby="sr-t sr-d">
+  <title id="sr-t">Each step belongs to one role, and the work passes between them in order</title>
+  <desc id="sr-d">Three horizontal bands, one per role: author, reviewer and operator. Five numbered steps sit one per column, each in the band of the role that does it: the author drafts, the reviewer reviews, the author revises, and the operator approves and publishes.</desc>
+
+  <style>
+    .hd   { font: 700 15px "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .08em; }
+    .role { font: 700 14px "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .06em; }
+    .lbl  { font: 400 15px "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .cd   { font: 400 15px "SF Mono", Menlo, Consolas, monospace; }
+    .note { font: italic 400 14px "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .ink  { fill: #1F2937; }
+    .mid  { fill: #4B5563; }
+    .bad  { fill: #B4261E; }
+  </style>
+
+  <defs>
+    <!-- userSpaceOnUse keeps the head 10px long whatever the stroke width -->
+    <marker id="sr-arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#6B7280"/>
+    </marker>
+  </defs>
+
+  <rect width="720" height="292" fill="#FFFFFF"/>
+
+  <!-- one band per role -->
+  <rect x="24" y="24" width="672" height="76" rx="6" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+  <text class="role mid" x="32" y="67">AUTHOR</text>
+  <rect x="24" y="108" width="672" height="76" rx="6" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+  <text class="role mid" x="32" y="151">REVIEWER</text>
+  <rect x="24" y="192" width="672" height="76" rx="6" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+  <text class="role mid" x="32" y="235">OPERATOR</text>
+
+  <!-- one step per column, in its role's band -->
+  <rect x="124" y="38" width="92" height="48" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="170" y="67" text-anchor="middle">1 Draft</text>
+  <rect x="244" y="122" width="92" height="48" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="290" y="151" text-anchor="middle">2 Review</text>
+  <rect x="364" y="38" width="92" height="48" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="410" y="67" text-anchor="middle">3 Revise</text>
+  <rect x="484" y="206" width="92" height="48" fill="#F7D9A5" stroke="#C08A1E" stroke-width="3"/>
+  <text class="lbl ink" x="530" y="235" text-anchor="middle">4 Approve</text>
+  <rect x="604" y="206" width="92" height="48" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="650" y="235" text-anchor="middle">5 Publish</text>
+  <path d="M216,62 H290 V120" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#sr-arrow)"/>
+  <path d="M336,146 H410 V88" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#sr-arrow)"/>
+  <path d="M456,62 H530 V204" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#sr-arrow)"/>
+  <path d="M576,230 H602" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#sr-arrow)"/>
+</svg>

@@ -1,0 +1,51 @@
+<!-- Template: a side-by-side analogy (figure-patterns.md).
+     Copy it, rename the sa- ids, and replace the labels. Geometry, type
+     sizes and what each mark means are in figure-patterns.md. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 308" width="720" height="308"
+     role="img" aria-labelledby="sa-t sa-d">
+  <title id="sa-t">A familiar thing explains a new one, part by part, until it stops</title>
+  <desc id="sa-d">Two panels side by side. The left panel holds two parts of a familiar thing; the right holds the matching parts of the new thing, each joined to its counterpart by a dashed line marked is like. A third part on the right is dashed and has no counterpart, where the analogy stops.</desc>
+
+  <style>
+    .hd   { font: 700 15px "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .08em; }
+    .role { font: 700 14px "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .06em; }
+    .lbl  { font: 400 15px "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .cd   { font: 400 15px "SF Mono", Menlo, Consolas, monospace; }
+    .note { font: italic 400 14px "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .ink  { fill: #1F2937; }
+    .mid  { fill: #4B5563; }
+    .bad  { fill: #B4261E; }
+  </style>
+
+  <defs>
+    <!-- userSpaceOnUse keeps the head 10px long whatever the stroke width -->
+    <marker id="sa-arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#6B7280"/>
+    </marker>
+  </defs>
+
+  <rect width="720" height="308" fill="#FFFFFF"/>
+
+  <!-- two panels; matching parts share a row -->
+  <rect x="24" y="24" width="300" height="260" rx="6" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+  <rect x="396" y="24" width="300" height="260" rx="6" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+  <text class="hd mid" x="40" y="56">FAMILIAR</text>
+  <text class="hd mid" x="412" y="56">NEW</text>
+  <rect x="40" y="76" width="268" height="48" rx="6" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="2"/>
+  <text class="lbl ink" x="174" y="105" text-anchor="middle">Familiar part</text>
+  <rect x="412" y="76" width="268" height="48" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="546" y="105" text-anchor="middle">New part</text>
+  <path d="M308,100 H412" stroke="#6B7280" stroke-width="2" fill="none" stroke-dasharray="6 4"/>
+  <text class="note mid" x="360" y="92" text-anchor="middle">is like</text>
+  <rect x="40" y="144" width="268" height="48" rx="6" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="2"/>
+  <text class="lbl ink" x="174" y="173" text-anchor="middle">Another part</text>
+  <rect x="412" y="144" width="268" height="48" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="546" y="173" text-anchor="middle">Its match</text>
+  <path d="M308,168 H412" stroke="#6B7280" stroke-width="2" fill="none" stroke-dasharray="6 4"/>
+  <text class="note mid" x="360" y="160" text-anchor="middle">is like</text>
+
+  <!-- where the analogy stops: dashed, and said in words -->
+  <text class="note mid" x="174" y="241" text-anchor="middle">nothing here</text>
+  <rect x="412" y="212" width="268" height="48" rx="6" fill="#FFFFFF" stroke="#6B7280" stroke-width="2" stroke-dasharray="6 4"/>
+  <text class="lbl mid" x="546" y="241" text-anchor="middle">Where it stops</text>
+</svg>

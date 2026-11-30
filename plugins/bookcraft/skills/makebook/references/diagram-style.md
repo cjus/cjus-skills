@@ -22,6 +22,12 @@ by hand.
 Use a layout engine when you want a *topology* dump and the specific placement
 does not matter. Use these rules when the figure is part of an explanation.
 
+**Start from the catalog.** `figure-patterns.md` sets one geometry for a
+720-wide viewBox, fixes what each mark means, and describes ten layouts, each
+with a template under `patterns/` to copy. A figure built from it already meets
+most of the checklist below. `figure-template.svg` remains the starting point
+for a figure none of the ten fits.
+
 ## The sizing rule, which is the one that bites
 
 An SVG scales to the width of its container, so a font size written in the SVG

@@ -1,0 +1,51 @@
+<!-- Template: a path with gates and exits (figure-patterns.md).
+     Copy it, rename the pg- ids, and replace the labels. Geometry, type
+     sizes and what each mark means are in figure-patterns.md. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 248" width="720" height="248"
+     role="img" aria-labelledby="pg-t pg-d">
+  <title id="pg-t">Work moves along one path, and a gate decides whether it goes on</title>
+  <desc id="pg-d">Four boxes in a row joined by arrows: step one, step two, a sign-off gate and step three. A dashed arrow leaves the gate downward to a dashed box for work that is refused, and another leads from step three to a dashed box for a step not built yet.</desc>
+
+  <style>
+    .hd   { font: 700 15px "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .08em; }
+    .role { font: 700 14px "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .06em; }
+    .lbl  { font: 400 15px "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .cd   { font: 400 15px "SF Mono", Menlo, Consolas, monospace; }
+    .note { font: italic 400 14px "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .ink  { fill: #1F2937; }
+    .mid  { fill: #4B5563; }
+    .bad  { fill: #B4261E; }
+  </style>
+
+  <defs>
+    <!-- userSpaceOnUse keeps the head 10px long whatever the stroke width -->
+    <marker id="pg-arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#6B7280"/>
+    </marker>
+  </defs>
+
+  <rect width="720" height="248" fill="#FFFFFF"/>
+
+  <!-- the main path, left to right; 40px between boxes -->
+  <text class="hd mid" x="24" y="44">MAIN PATH</text>
+  <rect x="24" y="60" width="138" height="52" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="93" y="91" text-anchor="middle">Step one</text>
+  <rect x="202" y="60" width="138" height="52" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="271" y="91" text-anchor="middle">Step two</text>
+  <rect x="380" y="60" width="138" height="52" fill="#F7D9A5" stroke="#C08A1E" stroke-width="3"/>
+  <text class="lbl ink" x="449" y="91" text-anchor="middle">Sign-off</text>
+  <rect x="558" y="60" width="138" height="52" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="627" y="91" text-anchor="middle">Step three</text>
+  <path d="M162,86 H200" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#pg-arrow)"/>
+  <path d="M340,86 H378" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#pg-arrow)"/>
+  <path d="M518,86 H556" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#pg-arrow)"/>
+
+  <!-- exits leave the path downward, dashed, each with the word that says why -->
+  <path d="M449,112 V170" stroke="#6B7280" stroke-width="2" fill="none" stroke-dasharray="6 4" marker-end="url(#pg-arrow)"/>
+  <text class="note mid" x="459" y="146">if refused</text>
+  <rect x="380" y="172" width="138" height="52" rx="6" fill="#FFFFFF" stroke="#6B7280" stroke-width="2" stroke-dasharray="6 4"/>
+  <text class="lbl mid" x="449" y="203" text-anchor="middle">Returned</text>
+  <path d="M627,112 V170" stroke="#6B7280" stroke-width="2" fill="none" stroke-dasharray="6 4" marker-end="url(#pg-arrow)"/>
+  <rect x="558" y="172" width="138" height="52" rx="6" fill="#FFFFFF" stroke="#6B7280" stroke-width="2" stroke-dasharray="6 4"/>
+  <text class="lbl mid" x="627" y="203" text-anchor="middle">Not built yet</text>
+</svg>

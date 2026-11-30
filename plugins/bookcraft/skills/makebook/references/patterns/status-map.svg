@@ -1,0 +1,63 @@
+<!-- Template: a status map (figure-patterns.md).
+     Copy it, rename the sm- ids, and replace the labels. Geometry, type
+     sizes and what each mark means are in figure-patterns.md. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 256" width="720" height="256"
+     role="img" aria-labelledby="sm-t sm-d">
+  <title id="sm-t">Every part of the system, and where each one stands</title>
+  <desc id="sm-d">Six components in two rows of three, each naming its status in words: built, awaiting sign-off, not built yet or broken. The broken one also carries an X. A legend below repeats the four marks.</desc>
+
+  <style>
+    .hd   { font: 700 15px "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .08em; }
+    .role { font: 700 14px "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .06em; }
+    .lbl  { font: 400 15px "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .cd   { font: 400 15px "SF Mono", Menlo, Consolas, monospace; }
+    .note { font: italic 400 14px "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .ink  { fill: #1F2937; }
+    .mid  { fill: #4B5563; }
+    .bad  { fill: #B4261E; }
+  </style>
+
+  <defs>
+    <!-- userSpaceOnUse keeps the head 10px long whatever the stroke width -->
+    <marker id="sm-arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#6B7280"/>
+    </marker>
+  </defs>
+
+  <rect width="720" height="256" fill="#FFFFFF"/>
+
+  <!-- each box says its status in words; the mark only repeats it -->
+  <rect x="24" y="24" width="200" height="64" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="124" y="51" text-anchor="middle">Component</text>
+  <text class="note mid" x="124" y="71" text-anchor="middle">built</text>
+  <rect x="260" y="24" width="200" height="64" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="360" y="51" text-anchor="middle">Component</text>
+  <text class="note mid" x="360" y="71" text-anchor="middle">built</text>
+  <rect x="496" y="24" width="200" height="64" fill="#F7D9A5" stroke="#C08A1E" stroke-width="3"/>
+  <text class="lbl ink" x="596" y="51" text-anchor="middle">Component</text>
+  <text class="note mid" x="596" y="71" text-anchor="middle">awaiting sign-off</text>
+  <rect x="24" y="112" width="200" height="64" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="124" y="139" text-anchor="middle">Component</text>
+  <text class="note mid" x="124" y="159" text-anchor="middle">built</text>
+  <rect x="260" y="112" width="200" height="64" rx="6" fill="#FFFFFF" stroke="#B4261E" stroke-width="2"/>
+  <text class="lbl ink" x="360" y="139" text-anchor="middle">Component</text>
+  <text class="note bad" x="360" y="159" text-anchor="middle">broken</text>
+  <path d="M438,124 L450,136 M450,124 L438,136" stroke="#B4261E" stroke-width="2.5" fill="none"/>
+  <rect x="496" y="112" width="200" height="64" rx="6" fill="#FFFFFF" stroke="#6B7280" stroke-width="2" stroke-dasharray="6 4"/>
+  <text class="lbl mid" x="596" y="139" text-anchor="middle">Component</text>
+  <text class="note mid" x="596" y="159" text-anchor="middle">not built yet</text>
+  <path d="M224,56 H258" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#sm-arrow)"/>
+  <path d="M460,56 H494" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#sm-arrow)"/>
+  <path d="M224,144 H258" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#sm-arrow)"/>
+
+  <!-- legend -->
+  <rect x="24" y="204" width="28" height="20" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="note mid" x="62" y="219">built</text>
+  <rect x="168" y="204" width="28" height="20" fill="#F7D9A5" stroke="#C08A1E" stroke-width="3"/>
+  <text class="note mid" x="206" y="219">awaiting sign-off</text>
+  <rect x="360" y="204" width="28" height="20" rx="6" fill="#FFFFFF" stroke="#6B7280" stroke-width="2" stroke-dasharray="6 4"/>
+  <text class="note mid" x="398" y="219">not built yet</text>
+  <rect x="528" y="204" width="28" height="20" rx="6" fill="#FFFFFF" stroke="#B4261E" stroke-width="2"/>
+  <text class="note bad" x="566" y="219">broken</text>
+  <path d="M540,208 L552,220 M552,208 L540,220" stroke="#B4261E" stroke-width="2" fill="none"/>
+</svg>
