@@ -26,3 +26,13 @@ at the width it actually prints at under the 6.9in (6.4in wide) height cap, and
   have been `x`'s grey one: the same overwrite, so fixed in the same function.
 - CI's checkers-floor job allowlists the new fixture's no-venv skip, as for raster-aspect.
 - bookcraft bumped to 1.21.1.
+
+### 2026-11-30 15:24:01 MST
+
+- Pre-test review (pr-review-2026-11-30.md): APPROVE, no critical or important findings.
+- Took both suggestions: `svg_legibility` now returns the cap it applied as a third value, so
+  `emit` no longer repeats the cap decision to note "held to 6.9in high"; and the three prose
+  spots spliced without reflow (SKILL.md, diagram-style.md, the fixtures.yml comment) are rewrapped.
+- Dropped, as the review did: Unicode normalization collisions on APFS (NFC vs NFD) are outside
+  what `casefold()` covers and too unlikely to ticket.
+- 32 of 32 fixtures pass under --strict after the changes.

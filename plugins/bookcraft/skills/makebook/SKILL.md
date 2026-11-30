@@ -290,14 +290,14 @@ ${CLAUDE_PLUGIN_ROOT}/scripts/bookcraft-python \
 
 It draws each figure at the width it prints at, 6.0in, or 7.0in for one wide
 enough to bleed, or narrower for one tall enough to reach the height cap, and
-writes it twice: `<name>.png` in colour and
-`<name>.grey.png` with the colour taken out, which is how an e-ink screen or a
-monochrome printer will show it. A figure whose name matches an earlier one's
-but for case, or one named like an earlier figure's grey render, is written as
-`<name>-2`, so on a case-insensitive volume no figure's PNGs replace another's. It uses the Chromium the binder already runs,
-so it adds nothing to install, and it writes into a new temporary folder (or
-`--out`), never into the book. Give it SVG files instead of a folder to check a
-figure before placing it. In each pair, look for:
+writes it twice: `<name>.png` in colour and `<name>.grey.png` with the colour
+taken out, which is how an e-ink screen or a monochrome printer will show it. A
+figure whose name matches an earlier one's but for case, or one named like an
+earlier figure's grey render, is written as `<name>-2`, so on a case-insensitive
+volume no figure's PNGs replace another's. It uses the Chromium the binder
+already runs, so it adds nothing to install, and it writes into a new temporary
+folder (or `--out`), never into the book. Give it SVG files instead of a folder
+to check a figure before placing it. In each pair, look for:
 
 - **an arrowhead over text.** The script reports one where it finds it, naming
   the label, but look anyway;

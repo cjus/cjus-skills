@@ -48,10 +48,12 @@ measure_pt = min(432, 6.9in × 72 × viewBox_width ÷ viewBox_height)
 
 A figure more than 1.15 times as tall as it is wide reaches the cap. A 300×600
 figure prints 3.45in across, not 6.0in, so its 8px labels land at 6.6pt rather
-than the 11.5pt the column alone would give them. Body text in the book is 11.8pt, and **8pt is the floor for
-a figure label**. That is one number, not a recommendation sitting above a
-looser tool threshold: `MIN_LEGIBLE_PT` in `build-book.py` is the same 8.0, so
-what this file asks for is what the builder fails you on.
+than the 11.5pt the column alone would give them.
+
+Body text in the book is 11.8pt, and **8pt is the floor for a figure label**.
+That is one number, not a recommendation sitting above a looser tool threshold:
+`MIN_LEGIBLE_PT` in `build-book.py` is the same 8.0, so what this file asks for
+is what the builder fails you on.
 
 **"Smallest that clears 8pt" is the column to design against**, because it is
 where a figure usually goes wrong: the size looks fine in the source and lands

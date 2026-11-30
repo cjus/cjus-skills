@@ -163,10 +163,9 @@ jobs:
   # the job above covers. So every makebook fixture that binds, renders or crops
   # through that venv skips (bind, save-scripts, labels, patterns, render,
   # screens, raster-aspect and height-cap, the patterns one after its static
-  # checks), as
-  # does the one check in createbook/fixtures/book-model that reads the binder's
-  # chapter records. The suite runs without --strict, and the step then fails on
-  # any other skip, so the relaxation stops at those named below.
+  # checks), as does the one check in createbook/fixtures/book-model that reads
+  # the binder's chapter records. The suite runs without --strict, and the step
+  # then fails on any other skip, so the relaxation stops at those named below.
   checkers-floor:
     name: checkers (macos-latest, python system)
     runs-on: macos-latest

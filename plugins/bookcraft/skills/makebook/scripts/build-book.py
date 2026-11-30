@@ -1896,9 +1896,10 @@ def svg_min_font_px(svg: str) -> float | None:
     return min(sizes) if sizes else None
 
 
-def svg_legibility(svg: str, wide: bool,
-                   capped: bool = False) -> tuple[float, float] | None:
-    """(smallest rendered point size, viewBox width), or None if unknowable.
+def svg_legibility(svg: str, wide: bool, capped: bool = False
+                   ) -> tuple[float, float, float | None] | None:
+    """(smallest rendered point size, viewBox width, the height cap in inches
+    when it set the width or else None), or None if unknowable.
 
     An SVG scales to its column, so the size written in the source is not the
     size that prints. Slide-sized art with 10px labels lands near 3pt in a book
@@ -1922,10 +1923,13 @@ def svg_legibility(svg: str, wide: bool,
     if len(nums) != 4 or nums[2] <= 0:
         return None
     measure_pt = WIDE_MEASURE_PT if wide else COLUMN_MEASURE_PT
+    held = None
     if capped and nums[3] > 0:
         cap_in = WIDE_FIGURE_MAX_HEIGHT_IN if wide else FIGURE_MAX_HEIGHT_IN
-        measure_pt = min(measure_pt, cap_in * 72.0 * nums[2] / nums[3])
-    return smallest * measure_pt / nums[2], nums[2]
+        under_cap = cap_in * 72.0 * nums[2] / nums[3]
+        if under_cap < measure_pt:
+            measure_pt, held = under_cap, cap_in
+    return smallest * measure_pt / nums[2], nums[2], held
 
 
 def svg_aspect(svg: str) -> float | None:
@@ -2158,15 +2162,12 @@ def figurize(body_html: str, chapter_num: int, counter: list[int],
         if source is not None:
             legible = svg_legibility(source, is_wide, capped=True)
             if legible:
-                figures[-1]["min_pt"], figures[-1]["vb_width"] = legible
+                figures[-1]["min_pt"], figures[-1]["vb_width"] = legible[:2]
                 # Say when the height cap set the width, since a figure that
                 # fails only because it is tall is fixed differently, by
                 # drawing it shorter, than one whose type is simply too small.
-                measure = WIDE_MEASURE_PT if is_wide else COLUMN_MEASURE_PT
-                cap_in = (WIDE_FIGURE_MAX_HEIGHT_IN if is_wide
-                          else FIGURE_MAX_HEIGHT_IN)
-                if aspect and cap_in * 72.0 * aspect < measure:
-                    figures[-1]["height_cap_in"] = cap_in
+                if legible[2]:
+                    figures[-1]["height_cap_in"] = legible[2]
         elif raster is not None:
             # Both measurements need the measure the figure actually prints
             # at, so they wait until is_wide is known, exactly as the SVG
