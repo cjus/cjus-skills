@@ -12,7 +12,7 @@ refresh status only; newly discovered work goes under `## Deferred`, never as ne
 ## Plan
 
 - [x] Phase 1: the setting — `book.json` `"figures": "rich"`, written by `/createbook` step 4; `primer.md` device rule; `makebook/SKILL.md § Optional book.json`
-- [ ] Phase 2: the figure pass under "rich" — a figure for every concept with a shape, text diagrams redrawn as SVG, existing limits kept
+- [x] Phase 2: the figure pass under "rich" — a figure for every concept with a shape, text diagrams redrawn as SVG, existing limits kept
 - [ ] Phase 3: the layout catalog — `figure-patterns.md` (geometry, mark meanings, ten layouts), template SVGs under `makebook/references/patterns/`, pointers from `diagram-style.md` and `§ Diagrams`
 - [ ] Phase 4: look before binding — `render-figures.py` (colour and grey PNGs), makebook step 4 runs it, two new checklist items
 - [ ] Phase 5: screenshots — `crop-screens.py` (framed crops, width and aspect limits, print-size report, stacked regions), `figure-patterns.md § Screenshots`

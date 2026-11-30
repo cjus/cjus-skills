@@ -65,7 +65,7 @@ Running the script is the last step, not the first. A makebook run is:
 
 1. **Read every chapter in full.** Not the titles, not the first paragraph. The figure decisions in step 3 are made against the argument each chapter actually makes, and a title cannot tell you that.
 2. **Set up the folder:** a `book.json` if the book wants a subtitle, cover text, or section groupings; a `terms.txt` if the index should be curated (see **The index**).
-3. **Decide where a figure would help, and where it would not.** This is the step that makes the result a book rather than a concatenation, and it is a judgment about the material. See **Deciding where a figure helps** below. Write the decisions down.
+3. **Decide where a figure would help, and where it would not.** This is the step that makes the result a book rather than a concatenation, and it is a judgment about the material. See **Deciding where a figure helps** below. A book declaring `"figures": "rich"` asks a different question here, and redraws every diagram its chapters drew in text (**An illustrated book**, below). Write the decisions down.
 4. **Author the figures** you decided on, against `references/diagram-style.md`, and place each one in its chapter.
 5. **Build**, read the report, and **look at the pages that carry figures** in the finished PDF. A figure that renders wrong fails silently.
 6. **Run `epubcheck` on the EPUB** if it is installed. A package a device would reject is not visible from the report.
@@ -76,6 +76,8 @@ Running the script is the last step, not the first. A makebook run is:
 **The goal is not a figure per chapter.** It is a figure wherever a reader would otherwise have to hold a shape in their head, and nowhere else. Most chapters do not need one. A book with six well-placed figures reads better than one with eighteen dutiful ones, because each figure then means "stop and look at this".
 
 Go through the chapters one at a time. For each, write a single line naming the idea that is hardest to carry in prose, and answer whether a picture would carry it better. The honest answer is usually no.
+
+**An illustrated book turns that around.** Where `book.json` declares `"figures": "rich"`, every concept with a shape gets a figure, not only a shape the reader could not otherwise hold in their head. Somebody asked for the book to be illustrated, usually because a reader or a reviewer wanted the material easier to take in, and a figure a sparing book would pass over as one the reader can manage without is the help they asked for. So the table below becomes the list of what to look for, rather than a bar a figure has to clear. Most chapters carry at least one. Still go chapter by chapter, but write a line for each concept in a chapter that has a shape, rather than one line for its hardest idea. A chapter that ends up with no figure is recorded as passed over, with the reason, like any other.
 
 **A figure earns its place when the idea has a shape prose cannot hold:**
 
@@ -94,6 +96,17 @@ Go through the chapters one at a time. For each, write a single line naming the 
 - The flow is linear with no branching. A sentence with three arrows in it is not a diagram.
 - It would decorate a chapter opening. Figures go after the paragraph that states what they show, never before it and never at the head of a chapter.
 - The chapter is the odd one out and a figure would only be there to keep the count even.
+
+**Under `"rich"`, every item above still holds except the linear flow.** A run of stages the reader will come back to, or one with a gate, an exit or a hand-off between people, has a shape even with no branch in it, and an illustrated book draws it. A sentence with three arrows in it still is not a diagram. The rest of the limits do not loosen: no figure restates a table, no figure decorates, and no figure draws a fact that the prose and its sources do not hold.
+
+**Under `"rich"`, every diagram drawn in text is redrawn as SVG.** A fenced block whose lines draw something, such as boxes, arrows, or a tree of indented names, is a text diagram. A chapter writer under `/createbook` draws one plainly and says what it shows, as the brief for this pass (`createbook/reference/primer.md § Explaining`). A fenced block that holds characters the reader would type or see on a screen, such as code, a command and what it printed, or an error message, is not a diagram and stays as it is. For each text diagram:
+
+1. **Draw the figure** against `references/diagram-style.md`, working from the paragraph and from the sources the block's mark names, not from the drawing alone. A label in the drawing that neither of those holds stays out of the figure, because a figure is checked the way prose is.
+2. **Replace the block, and the provenance mark under it, with the figure line**, in the same place: after the paragraph that says what it shows. A figure takes no mark (`check-book.sh` exempts one), so the mark's sources move into the figure's entry in `diagrams/README.md`, which is where a figure's provenance lives. Neither a fenced block nor a figure takes a paragraph tag, so no tag moves.
+3. **Change the prose around it only where it described the drawing itself**, such as "the arrows below" or "read the boxes from the top". Change nothing else. Issue #137's trial redrew three text diagrams across a five-chapter primer and changed one sentence of its prose.
+4. **Record it** in `diagrams/README.md` as redrawn from a text diagram, with the sources from step 2 and the one sentence saying why it is there.
+
+A text diagram left in a book declaring `"rich"` binds without complaint, because the binder does not try to tell a drawing from program output, so check for leftovers by reading each chapter's fenced blocks before step 5.
 
 **Every fact drawn in a figure is checked the way a fact in prose is.** A figure that shows a command's output shows real output. A figure that plots a cost plots measured numbers, and the caption says where they came from. A diagram is the part of the page a reader trusts most and reads fastest, which makes a wrong one the most expensive error in the book.
 
