@@ -53,3 +53,10 @@ An opt-in `"figures": "rich"` setting for an illustrated book, with a layout cat
 - **Decision: the raster DPI check now figures a tall figure from the width it actually prints at.** Once the stretch stopped, a tall raster prints narrower than the column, so `raster_metrics` takes `capped=True` for figures and uses `min(measure, height cap × aspect)`. The tall test raster now reports 130 DPI, needing 460px; before, it reported 67. Slides keep the old calculation, since their column has no height cap. The caps are now named constants, `FIGURE_MAX_HEIGHT_IN` and `WIDE_FIGURE_MAX_HEIGHT_IN`, matching the stylesheet.
 - A new fixture, `makebook/fixtures/raster-aspect/run.sh`, generates both rasters and binds them. It reads each image's drawn size from the PDF content stream, following the transformation matrix through any form XObjects, and checks aspect, height and width, plus the DPI line. Run against the binder without the CSS line, it fails on the tall raster.
 - `diagram-style.md` notes that a tall raster is drawn inside the cap at its own aspect, and that DPI is figured from the printed width.
+
+### 2026-11-30: Phase 7, housekeeping
+
+- The plugin README's `### Figures` now covers the rich setting, the layout catalog, `render-figures.py` (with its command) and `crop-screens.py`, plus the tall-raster fix. "What ships here" lists the two scripts, `figure-patterns.md` and `patterns/`.
+- **Fixed in passing:** the README said "Ten fixtures are scripts" when `main` already had thirteen, and called `bind/` "the one fixture that needs the binder's toolchain". It now says seventeen, describes the four new ones, and no longer calls `bind/` the only one.
+- bookcraft 1.20.1 → 1.21.0, a minor bump for a new opt-in setting and two new scripts.
+- `createbook/NOTES.md § Illustrated books, 2026-11-30` records the trial, what was measured (the stretch, arrowheads at 16px, screenshot print sizes) and what was only decided (28px, 1.15, 600px, 14px, the 20px test threshold), and what no script checks.

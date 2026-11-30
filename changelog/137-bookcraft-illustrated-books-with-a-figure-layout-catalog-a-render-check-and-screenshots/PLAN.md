@@ -17,7 +17,7 @@ refresh status only; newly discovered work goes under `## Deferred`, never as ne
 - [x] Phase 4: look before binding — `render-figures.py` (colour and grey PNGs), makebook step 4 runs it, two new checklist items
 - [x] Phase 5: screenshots — `crop-screens.py` (framed crops, width and aspect limits, print-size report, stacked regions), `figure-patterns.md § Screenshots`
 - [x] Phase 6: raster stretch — `object-fit: contain` on `figure.figure > img` in `build-book.py`, plus a tall-raster aspect fixture
-- [ ] Phase 7: housekeeping — plugin README, version bump, changelog entry
+- [x] Phase 7: housekeeping — plugin README, version bump, changelog entry
 
 ## Open Questions
 
