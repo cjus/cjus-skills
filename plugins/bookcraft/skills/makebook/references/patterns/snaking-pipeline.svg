@@ -1,0 +1,59 @@
+<!-- Template: a snaking pipeline (figure-patterns.md).
+     Copy it, rename the sp- ids, and replace the labels. Geometry, type
+     sizes and what each mark means are in figure-patterns.md. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 292" width="720" height="292"
+     role="img" aria-labelledby="sp-t sp-d">
+  <title id="sp-t">A long pipeline reads in rows, turning back at each end</title>
+  <desc id="sp-d">Ten numbered stages in three rows. The first row runs left to right, the second right to left beneath it, and the third left to right again, with an arrow turning down at the end of each row.</desc>
+
+  <style>
+    .hd   { font: 700 15px "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .08em; }
+    .role { font: 700 14px "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .06em; }
+    .lbl  { font: 400 15px "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .cd   { font: 400 15px "SF Mono", Menlo, Consolas, monospace; }
+    .note { font: italic 400 14px "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .ink  { fill: #1F2937; }
+    .mid  { fill: #4B5563; }
+    .bad  { fill: #B4261E; }
+  </style>
+
+  <defs>
+    <!-- userSpaceOnUse keeps the head 10px long whatever the stroke width -->
+    <marker id="sp-arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#6B7280"/>
+    </marker>
+  </defs>
+
+  <rect width="720" height="292" fill="#FFFFFF"/>
+
+  <!-- row 1 runs left to right, row 2 right to left, row 3 left to right -->
+  <rect x="24" y="32" width="138" height="52" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="93" y="63" text-anchor="middle">1. Stage</text>
+  <rect x="202" y="32" width="138" height="52" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="271" y="63" text-anchor="middle">2. Stage</text>
+  <rect x="380" y="32" width="138" height="52" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="449" y="63" text-anchor="middle">3. Stage</text>
+  <rect x="558" y="32" width="138" height="52" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="627" y="63" text-anchor="middle">4. Stage</text>
+  <rect x="558" y="124" width="138" height="52" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="627" y="155" text-anchor="middle">5. Stage</text>
+  <rect x="380" y="124" width="138" height="52" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="449" y="155" text-anchor="middle">6. Stage</text>
+  <rect x="202" y="124" width="138" height="52" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="271" y="155" text-anchor="middle">7. Stage</text>
+  <rect x="24" y="124" width="138" height="52" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="93" y="155" text-anchor="middle">8. Stage</text>
+  <rect x="24" y="216" width="138" height="52" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="93" y="247" text-anchor="middle">9. Stage</text>
+  <rect x="202" y="216" width="138" height="52" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="271" y="247" text-anchor="middle">10. Stage</text>
+  <path d="M162,58 H200" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#sp-arrow)"/>
+  <path d="M340,58 H378" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#sp-arrow)"/>
+  <path d="M518,58 H556" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#sp-arrow)"/>
+  <path d="M627,84 V122" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#sp-arrow)"/>
+  <path d="M558,150 H520" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#sp-arrow)"/>
+  <path d="M380,150 H342" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#sp-arrow)"/>
+  <path d="M202,150 H164" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#sp-arrow)"/>
+  <path d="M93,176 V214" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#sp-arrow)"/>
+  <path d="M162,242 H200" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#sp-arrow)"/>
+</svg>

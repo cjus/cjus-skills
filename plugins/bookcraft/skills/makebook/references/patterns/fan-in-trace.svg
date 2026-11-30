@@ -1,0 +1,54 @@
+<!-- Template: a fan-in trace (figure-patterns.md).
+     Copy it, rename the ft- ids, and replace the labels. Geometry, type
+     sizes and what each mark means are in figure-patterns.md. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300"
+     role="img" aria-labelledby="ft-t ft-d">
+  <title id="ft-t">Four ways in narrow to one shared step before the outcome</title>
+  <desc id="ft-d">Four entry boxes on the left. They join in pairs into two merge steps, the two merge steps join into one shared step, and the shared step leads to the outcome on the right.</desc>
+
+  <style>
+    .hd   { font: 700 15px "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .08em; }
+    .role { font: 700 14px "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .06em; }
+    .lbl  { font: 400 15px "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .cd   { font: 400 15px "SF Mono", Menlo, Consolas, monospace; }
+    .note { font: italic 400 14px "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .ink  { fill: #1F2937; }
+    .mid  { fill: #4B5563; }
+    .bad  { fill: #B4261E; }
+  </style>
+
+  <defs>
+    <!-- userSpaceOnUse keeps the head 10px long whatever the stroke width -->
+    <marker id="ft-arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#6B7280"/>
+    </marker>
+  </defs>
+
+  <rect width="720" height="300" fill="#FFFFFF"/>
+
+  <!-- entries -->
+  <rect x="24" y="24" width="140" height="48" rx="6" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+  <text class="lbl ink" x="94" y="53" text-anchor="middle">Entry A</text>
+  <rect x="24" y="92" width="140" height="48" rx="6" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+  <text class="lbl ink" x="94" y="121" text-anchor="middle">Entry B</text>
+  <rect x="24" y="160" width="140" height="48" rx="6" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+  <text class="lbl ink" x="94" y="189" text-anchor="middle">Entry C</text>
+  <rect x="24" y="228" width="140" height="48" rx="6" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+  <text class="lbl ink" x="94" y="257" text-anchor="middle">Entry D</text>
+
+  <!-- pairs join on a bar, then one arrow per merge -->
+  <path d="M164,48 H186 M164,116 H186 M186,48 V116 M164,184 H186 M164,252 H186 M186,184 V252" stroke="#6B7280" stroke-width="2" fill="none"/>
+  <path d="M186,82 H210" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#ft-arrow)"/>
+  <path d="M186,218 H210" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#ft-arrow)"/>
+  <rect x="212" y="58" width="140" height="48" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="282" y="87" text-anchor="middle">Merge</text>
+  <rect x="212" y="194" width="140" height="48" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="282" y="223" text-anchor="middle">Merge</text>
+  <path d="M352,82 H376 M352,218 H376 M376,82 V218" stroke="#6B7280" stroke-width="2" fill="none"/>
+  <path d="M376,150 H398" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#ft-arrow)"/>
+  <rect x="400" y="126" width="140" height="48" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="470" y="155" text-anchor="middle">Shared step</text>
+  <path d="M540,150 H574" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#ft-arrow)"/>
+  <rect x="576" y="126" width="120" height="48" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="636" y="155" text-anchor="middle">Outcome</text>
+</svg>

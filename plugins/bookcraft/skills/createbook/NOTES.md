@@ -1600,3 +1600,58 @@ failing to hold through revision. A reader given the earlier notes reads for the
 A rating is one agent's opinion. The stop conditions are the ones a reader's notes can settle:
 every question answered, no stumble blocking a taught concept, and the book within budget. A
 problem that survives two revisions is usually in the outline, which is the operator's call.
+
+## Illustrated books, 2026-11-30
+
+A request for "a book with diagrams and illustrations" got few figures, because every rule leaned
+the other way: the primer drew diagrams in text, and `/makebook`'s figure pass said the honest
+answer to "would a picture help?" is usually no. Those rules suit a book that should be sparing.
+They did not suit a reviewer who asked for the material to be easier to take in.
+`"figures": "rich"` is the opt-in, and the figure pass is unchanged without it.
+
+**The trial.** A five-chapter primer was bound with three text diagrams and no other figures.
+Its reviewer asked for more diagrams and for screenshots of the product. The figures were then
+drawn by hand under the rules this entry describes:
+
+| Measure | Before | After |
+|---|---|---|
+| Figures | 0, plus 3 diagrams drawn as text | 10 SVG diagrams and 14 screenshots |
+| Pages | 42 | 59 |
+| Prose words | 5,446 | 5,446 |
+
+The time went into the figure pass, not the chapters. One sentence of prose changed, the one
+that had described a text diagram, which is why redrawing a text diagram may touch only the
+prose that describes the drawing.
+
+**Measured, and where:**
+
+- **The stretch.** In Chromium with the binder's CSS, a 400x900 raster drew at 576x662 CSS px, an
+  aspect of 0.87 against the file's 0.44, and at 294x662 with `object-fit: contain`. The bound
+  PDF gave the same: 432x496.5pt before the fix and 220.5x496.5pt after. A 900x400 raster drew
+  the same either way. `makebook/fixtures/raster-aspect/` reads the drawn size back out of the PDF.
+- **Arrowheads on text.** Rendering caught heads landing on the next box's label where boxes stood
+  16px apart. A 10px head leaves 6px of shaft in 16px; the catalog's 28px leaves 16 or more.
+- **Screenshot text.** Crops 450 to 800 CSS px wide printed the product's 13px text at about 7 to
+  9.5pt, and two near 1,000 px printed it near 6.5pt. `crop-screens.py` computes the same figure
+  from the binder's measures, so it reports before the bind what the trial measured after.
+- **The arrowhead trap in the template.** `figure-template.svg`'s marker scales with the stroke,
+  so its 10px head draws 20px long on a 2px line. That is the SVG default for `markerUnits`,
+  not a measurement on one book.
+
+**Asserted, not measured:**
+
+- **The 28px gap** is the 16px that failed plus room for a 10px head and its shaft. Nothing
+  measured where between 16 and 28 a head stops landing on text.
+- **The 1.15 ceiling** on a crop's canvas is arithmetic: the binder's 6.9in height cap over the
+  6.0in column. A taller canvas is shrunk by the cap, and its text with it.
+- **The 600 CSS px canvas minimum** prints 13px text at 9.4pt and a 2x capture at 200 DPI. It
+  was chosen to clear both floors with margin, not found by trial.
+- **The 14px type floor** in the catalog sits half a pixel over the 13.5px that clears 8pt at a
+  720-wide viewBox, as headroom for a figure later redrawn wider.
+- **The 20px final segment** the patterns fixture asks of every arrow is a proxy for "the head has
+  shaft behind it". It is a test threshold, not a rule a figure author needs to know.
+
+**Not checked by any script:** a line drawn past its box, a screenshot crop that clips a panel's
+border, and a text diagram left unredrawn in a `"rich"` book. The first two are for the eye, on
+`render-figures.py`'s renders and on the crops. The third needs a drawing told apart from program
+output, which no check here attempts.

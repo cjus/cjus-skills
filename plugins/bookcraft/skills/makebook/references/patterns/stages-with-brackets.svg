@@ -1,0 +1,52 @@
+<!-- Template: stages with group brackets (figure-patterns.md).
+     Copy it, rename the sb- ids, and replace the labels. Geometry, type
+     sizes and what each mark means are in figure-patterns.md. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 176" width="720" height="176"
+     role="img" aria-labelledby="sb-t sb-d">
+  <title id="sb-t">Five stages fall into three groups</title>
+  <desc id="sb-d">Five stages in a row joined by arrows. Brackets above them group stages one and two as group A, stages three and four as group B, and stage five alone as group C.</desc>
+
+  <style>
+    .hd   { font: 700 15px "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .08em; }
+    .role { font: 700 14px "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .06em; }
+    .lbl  { font: 400 15px "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .cd   { font: 400 15px "SF Mono", Menlo, Consolas, monospace; }
+    .note { font: italic 400 14px "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .ink  { fill: #1F2937; }
+    .mid  { fill: #4B5563; }
+    .bad  { fill: #B4261E; }
+  </style>
+
+  <defs>
+    <!-- userSpaceOnUse keeps the head 10px long whatever the stroke width -->
+    <marker id="sb-arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#6B7280"/>
+    </marker>
+  </defs>
+
+  <rect width="720" height="176" fill="#FFFFFF"/>
+
+  <!-- brackets: a line with a tick at each end, its name centred above -->
+  <path d="M24,82 V72 H273 V82" stroke="#4B5563" stroke-width="1.5" fill="none"/>
+  <text class="hd mid" x="148.5" y="58" text-anchor="middle">GROUP A</text>
+  <path d="M306,82 V72 H555 V82" stroke="#4B5563" stroke-width="1.5" fill="none"/>
+  <text class="hd mid" x="430.5" y="58" text-anchor="middle">GROUP B</text>
+  <path d="M588,82 V72 H696 V82" stroke="#4B5563" stroke-width="1.5" fill="none"/>
+  <text class="hd mid" x="642" y="58" text-anchor="middle">GROUP C</text>
+
+  <!-- the stages; 33px between boxes -->
+  <rect x="24" y="100" width="108" height="52" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="78" y="131" text-anchor="middle">Stage 1</text>
+  <rect x="165" y="100" width="108" height="52" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="219" y="131" text-anchor="middle">Stage 2</text>
+  <rect x="306" y="100" width="108" height="52" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="360" y="131" text-anchor="middle">Stage 3</text>
+  <rect x="447" y="100" width="108" height="52" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="501" y="131" text-anchor="middle">Stage 4</text>
+  <rect x="588" y="100" width="108" height="52" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text class="lbl ink" x="642" y="131" text-anchor="middle">Stage 5</text>
+  <path d="M132,126 H163" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#sb-arrow)"/>
+  <path d="M273,126 H304" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#sb-arrow)"/>
+  <path d="M414,126 H445" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#sb-arrow)"/>
+  <path d="M555,126 H586" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#sb-arrow)"/>
+</svg>

@@ -418,6 +418,12 @@ figure.figure > img {
   max-height: 6.9in; margin: 0 auto;
 }
 figure.figure > svg { overflow: visible; }
+/* An img sized width 100% and capped in height keeps neither proportion once
+   the cap bites: a raster taller than about 1.15:1 was drawn at the column's
+   full width and the capped height, stretched sideways. contain draws it at its
+   own aspect inside that box. An svg needs nothing, since its viewBox already
+   preserves its aspect. */
+figure.figure > img { object-fit: contain; }
 figure.figure figcaption {
   font-family: system-ui, -apple-system, sans-serif;
   font-size: ${figcap}pt; line-height: 1.45; color: #4a4a4a;
@@ -1820,6 +1826,11 @@ WIDE_ASPECT = 2.6
 # into the size that actually prints.
 COLUMN_MEASURE_PT = 432.0   # 6.0in
 WIDE_MEASURE_PT = 504.0     # 7.0in
+# The figure height caps in the stylesheet (max-height on figure.figure > img).
+# A raster tall enough to reach one prints narrower than its measure, so its
+# resolution is figured from the cap, not the measure (raster_metrics).
+FIGURE_MAX_HEIGHT_IN = 6.9
+WIDE_FIGURE_MAX_HEIGHT_IN = 6.4
 # The one legibility floor, matching references/diagram-style.md rather than
 # sitting just under it. This was 7.0 while the style guide asked for 8, so a
 # figure landing between the two passed the check and still broke the guidance,
@@ -1970,7 +1981,7 @@ def image_size(data: bytes) -> tuple[int, int] | None:
     return None
 
 
-def raster_metrics(data: bytes, wide: bool) -> dict | None:
+def raster_metrics(data: bytes, wide: bool, capped: bool = False) -> dict | None:
     """What a raster figure can honestly say about how it will print.
 
     This is **not** the legibility check, and the difference is the whole
@@ -1988,6 +1999,13 @@ def raster_metrics(data: bytes, wide: bool) -> dict | None:
         return None
     px_w, px_h = dims
     measure_in = (WIDE_MEASURE_PT if wide else COLUMN_MEASURE_PT) / 72.0
+    # A figure is capped in height and drawn at its own aspect inside the cap
+    # (object-fit: contain), so a tall one prints narrower than the measure and
+    # packs its pixels into less width. `capped` is for figures; a slide sits
+    # in its own column with no height cap.
+    if capped:
+        cap_in = WIDE_FIGURE_MAX_HEIGHT_IN if wide else FIGURE_MAX_HEIGHT_IN
+        measure_in = min(measure_in, cap_in * px_w / px_h)
     return {"px_width": px_w, "px_height": px_h, "dpi": px_w / measure_in}
 
 
@@ -2127,7 +2145,7 @@ def figurize(body_html: str, chapter_num: int, counter: list[int],
             # legibility call above does.
             figures[-1]["unchecked_text"] = True
             figures[-1]["external_src"] = external
-            metrics = raster_metrics(raster, is_wide)
+            metrics = raster_metrics(raster, is_wide, capped=True)
             if metrics:
                 figures[-1].update(metrics)
         cap = (f'<figcaption><span class="fignum">Figure {number}</span>'
@@ -4120,6 +4138,14 @@ def main(argv: list[str]) -> int:
                       f'other chapters have one, so it was bound as {f["label"]}; '
                       f'add it to book.json "exclude" if it is not a chapter'
                       for f in book_model.strays(book)]
+
+    # "figures" steers the figure pass, not the bind, so nothing below reads it.
+    # It is checked here anyway: a misspelt value would otherwise read as absent,
+    # and the book would ship with the sparse figure pass nobody chose.
+    if "figures" in cfg and cfg["figures"] != "rich":
+        print(f'error: book.json "figures" must be "rich", or be left out, '
+              f'not: {cfg["figures"]!r}', file=sys.stderr)
+        return 1
 
     # The flag wins; else book.json; else the default edition.
     declared_edition = cfg.get("edition", "default")

@@ -65,8 +65,8 @@ Running the script is the last step, not the first. A makebook run is:
 
 1. **Read every chapter in full.** Not the titles, not the first paragraph. The figure decisions in step 3 are made against the argument each chapter actually makes, and a title cannot tell you that.
 2. **Set up the folder:** a `book.json` if the book wants a subtitle, cover text, or section groupings; a `terms.txt` if the index should be curated (see **The index**).
-3. **Decide where a figure would help, and where it would not.** This is the step that makes the result a book rather than a concatenation, and it is a judgment about the material. See **Deciding where a figure helps** below. Write the decisions down.
-4. **Author the figures** you decided on, against `references/diagram-style.md`, and place each one in its chapter.
+3. **Decide where a figure would help, and where it would not.** This is the step that makes the result a book rather than a concatenation, and it is a judgment about the material. See **Deciding where a figure helps** below. A book declaring `"figures": "rich"` asks a different question here, and redraws every diagram its chapters drew in text (**An illustrated book**, below). Write the decisions down.
+4. **Author the figures** you decided on, against `references/diagram-style.md`, and place each one in its chapter. **Then render them with `render-figures.py`, and look at each figure in colour and in grey before binding** (**Look before binding**, under **Diagrams**). Fix what the renders show and render again. A figure is cheaper to fix here than after it is bound.
 5. **Build**, read the report, and **look at the pages that carry figures** in the finished PDF. A figure that renders wrong fails silently.
 6. **Run `epubcheck` on the EPUB** if it is installed. A package a device would reject is not visible from the report.
 7. Report: page count, figure count and where they went (for a book replacing an earlier edition, also how many of its figures were placed again and how many passed over), the scripts attached and any save the build could not cover, the index source, anything the legibility check flagged, and the EPUB's validation result.
@@ -76,6 +76,8 @@ Running the script is the last step, not the first. A makebook run is:
 **The goal is not a figure per chapter.** It is a figure wherever a reader would otherwise have to hold a shape in their head, and nowhere else. Most chapters do not need one. A book with six well-placed figures reads better than one with eighteen dutiful ones, because each figure then means "stop and look at this".
 
 Go through the chapters one at a time. For each, write a single line naming the idea that is hardest to carry in prose, and answer whether a picture would carry it better. The honest answer is usually no.
+
+**An illustrated book turns that around.** Where `book.json` declares `"figures": "rich"`, every concept with a shape gets a figure, not only a shape the reader could not otherwise hold in their head. Somebody asked for the book to be illustrated, usually because a reader or a reviewer wanted the material easier to take in, and a figure a sparing book would pass over as one the reader can manage without is the help they asked for. So the table below becomes the list of what to look for, rather than a bar a figure has to clear. Most chapters carry at least one. Still go chapter by chapter, but write a line for each concept in a chapter that has a shape, rather than one line for its hardest idea. A chapter that ends up with no figure is recorded as passed over, with the reason, like any other.
 
 **A figure earns its place when the idea has a shape prose cannot hold:**
 
@@ -94,6 +96,17 @@ Go through the chapters one at a time. For each, write a single line naming the 
 - The flow is linear with no branching. A sentence with three arrows in it is not a diagram.
 - It would decorate a chapter opening. Figures go after the paragraph that states what they show, never before it and never at the head of a chapter.
 - The chapter is the odd one out and a figure would only be there to keep the count even.
+
+**Under `"rich"`, every item above still holds except the linear flow.** A run of stages the reader will come back to, or one with a gate, an exit or a hand-off between people, has a shape even with no branch in it, and an illustrated book draws it. A sentence with three arrows in it still is not a diagram. The rest of the limits do not loosen: no figure restates a table, no figure decorates, and no figure draws a fact that the prose and its sources do not hold.
+
+**Under `"rich"`, every diagram drawn in text is redrawn as SVG.** A fenced block whose lines draw something, such as boxes, arrows, or a tree of indented names, is a text diagram. A chapter writer under `/createbook` draws one plainly and says what it shows, as the brief for this pass (`createbook/reference/primer.md § Explaining`). A fenced block that holds characters the reader would type or see on a screen, such as code, a command and what it printed, or an error message, is not a diagram and stays as it is. For each text diagram:
+
+1. **Draw the figure** against `references/diagram-style.md`, working from the paragraph and from the sources the block's mark names, not from the drawing alone. A label in the drawing that neither of those holds stays out of the figure, because a figure is checked the way prose is.
+2. **Replace the block, and the provenance mark under it, with the figure line**, in the same place: after the paragraph that says what it shows. A figure takes no mark (`check-book.sh` exempts one), so the mark's sources move into the figure's entry in `diagrams/README.md`, which is where a figure's provenance lives. Neither a fenced block nor a figure takes a paragraph tag, so no tag moves.
+3. **Change the prose around it only where it described the drawing itself**, such as "the arrows below" or "read the boxes from the top". Change nothing else. Issue #137's trial redrew three text diagrams across a five-chapter primer and changed one sentence of its prose.
+4. **Record it** in `diagrams/README.md` as redrawn from a text diagram, with the sources from step 2 and the one sentence saying why it is there.
+
+A text diagram left in a book declaring `"rich"` binds without complaint, because the binder does not try to tell a drawing from program output, so check for leftovers by reading each chapter's fenced blocks before step 5.
 
 **Every fact drawn in a figure is checked the way a fact in prose is.** A figure that shows a command's output shows real output. A figure that plots a cost plots measured numbers, and the caption says where they came from. A diagram is the part of the page a reader trusts most and reads fastest, which makes a wrong one the most expensive error in the book.
 
@@ -257,6 +270,45 @@ what lets the skill be handed to someone else and just work.
 sizing arithmetic, the palette, the required accessibility scaffolding, and a
 checklist. `references/figure-template.svg` is a copy-and-edit starting point.
 
+**Then pick a layout from `references/figure-patterns.md`.** It catalogs ten
+layouts that have worked in a bound book, such as a path with gates and exits,
+a two-sided swimlane, nested scope and a status map. Each has a template under
+`references/patterns/`. The catalog also fixes the geometry for a 720-wide
+viewBox, with at least 28px between any two boxes an arrow joins, and what each
+mark means: blue for a step, amber for a gate or a sign-off, dashed grey for a
+way off the main path or something not built yet, and red only with a word or
+an X. Every figure in a book should use the same marks, and an illustrated
+book draws enough figures for that to matter.
+
+**Look before binding.** Render every figure the chapters place, and look at
+both images of each one:
+
+```bash
+${CLAUDE_PLUGIN_ROOT}/scripts/bookcraft-python \
+  ${CLAUDE_PLUGIN_ROOT}/skills/makebook/scripts/render-figures.py books/<book-slug>
+```
+
+It draws each figure at the width it prints at, 6.0in, or 7.0in for one wide
+enough to bleed, or narrower for one tall enough to reach the height cap, and
+writes it twice: `<name>.png` in colour and
+`<name>.grey.png` with the colour taken out, which is how an e-ink screen or a
+monochrome printer will show it. It uses the Chromium the binder already runs,
+so it adds nothing to install, and it writes into a new temporary folder (or
+`--out`), never into the book. Give it SVG files instead of a folder to check a
+figure before placing it. In each pair, look for:
+
+- **an arrowhead over text.** The script reports one where it finds it, naming
+  the label, but look anyway;
+- **a line that runs past its box**, or stops short of it. No script checks
+  this, because a line ending inside a lane or a panel is often right;
+- **two marks that mean different things and look the same in grey**
+  (`references/diagram-style.md § Colour on an e-ink screen`);
+- **a label clipped by its box**, or by the edge of the figure.
+
+A defect in the figures shows on the PNG, at the size it will print, before
+any page is built. On the bound page it is one figure among many, and the bind
+reports nothing about it.
+
 The one rule worth repeating here: **an SVG scales to the column, so the font
 size you write is not the size that prints.** A 14px label in a 1280-wide
 viewBox renders at about 4.5pt, which no one can read. Design at a viewBox width
@@ -287,7 +339,7 @@ What the builder does for you:
 - **Widens landscape art.** A figure at least 2.6× wider than tall bleeds 0.5in into each margin so its labels stay legible, with its caption still aligned to the text column.
 - **Keeps art and caption together** and caps figure height, so a diagram never orphans its own caption.
 - **Measures every figure's smallest label and warns when it will print below 8pt**, naming the figure and its viewBox width. That is the same 8pt `references/diagram-style.md` asks for, so the check enforces the guidance rather than sitting under it. Slide art typically lands near 3pt, and no automatic rescale fixes that; the type has to be redesigned. The warning exists so that failure is reported rather than silently shipped.
-- **Names every raster figure it could not check.** A `.png`, `.jpg`, `.gif` or `.webp` figure binds and gets the same wide-measure handling, and the builder warns when it prints below 150 DPI. It cannot measure the type inside it, because a raster declares no font sizes, so it lists those figures as *not checked* against the 8pt floor rather than letting their absence from the 8pt warning read as a pass. **Resolution and legibility are independent**: a finely sampled render of 16pt slide text clears any DPI floor and still prints at 7.20pt. Prefer SVG, and check any raster by eye in the built PDF.
+- **Names every raster figure it could not check.** A `.png`, `.jpg`, `.gif` or `.webp` figure binds and gets the same wide-measure handling, and the builder warns when it prints below 150 DPI. It cannot measure the type inside it, because a raster declares no font sizes, so it lists those figures as *not checked* against the 8pt floor rather than letting their absence from the 8pt warning read as a pass. **Resolution and legibility are independent**: a finely sampled render of 16pt slide text clears any DPI floor and still prints at 7.20pt. Prefer SVG, and check any raster by eye in the built PDF. **A screenshot is the raster a book cannot avoid.** Crop and frame it with `scripts/crop-screens.py`, which reports the size the product's text will print at, under the rules in `references/figure-patterns.md § Screenshots`.
 
 **Figures are read in grey more often than in colour**, since every book ships an EPUB and those are usually read on an e-ink device. `references/diagram-style.md` carries the measured collapses in the house palette (accent blue and red are the same grey, 0.5 of 16 steps apart) and the rule that follows: never let hue be the only difference between two marks that mean different things.
 
@@ -307,6 +359,7 @@ Drop it in the same folder. Every field is optional.
   "terms_file": "terms.txt",
   "edition": "reading",
   "slide_figures": "diagrams/slides",
+  "figures": "rich",
   "glossary": true,
   "glossary_file": "glossary.md",
   "cover_image": "cover.jpg",
@@ -324,6 +377,7 @@ Drop it in the same folder. Every field is optional.
 - `description` takes a string or a list of paragraphs, and is markdown. `description_file` names a markdown file instead; that file is then excluded from the chapters.
 - `sections` groups chapters by their chapter number, which in a folder of plain names is their 1-based position in sort order (see **Appendices**). An appendix is never in a part, whatever a range spans. The section title also prints on each chapter's opening page, and becomes a nested entry in the EPUB's navigation. Omit it for a flat contents page.
 - `exclude` drops files from the chapter list. The glossary file, the front matter file, the `description_file` and `OUTLINE.md` are always excluded, by name, since a forgotten `exclude` line would bind any of them as a chapter. **Any other markdown file binds as a chapter**, so a working note left in the folder binds too. Where the other chapters carry a number in their names and this file carries none, the bind warns and names it, since that is almost always a note rather than a chapter. A book declaring `labels` gets no such warning, because it numbers its own chapters and an unnumbered introduction is what `labels` is for.
+- `figures: "rich"` makes this an illustrated book, and changes the figure pass rather than the bind. Without it, step 3 is sparing, as **Deciding where a figure helps** describes. With it, every concept with a shape gets a figure, so most chapters carry at least one, and every text diagram in a fenced block is redrawn as an SVG figure that replaces the block. The limits on what a figure may be hold under either setting. `/createbook` writes the key when the request asks for diagrams, illustrations or screenshots (`createbook/SKILL.md § 4`); add it by hand to any other book that should be illustrated. `"rich"` is the only value, and any other stops the bind with the reason, since a misspelt key would otherwise mean a sparse figure pass that nobody chose.
 - `glossary` declares that this book is meant to carry one, so a missing file errors rather than binding silently without it. `glossary_file` renames it from the default `glossary.md`. See **The glossary**.
 - `labels` gives each chapter the number the book itself uses, for a book whose chapters carry their own numbering, such as sub-chapters 6.1 and 14.2 between the whole numbers, and whose text cross-references those numbers. One string per chapter, in reading order; **appendices are not counted** and keep "Appendix N". A label replaces the sequential number wherever a chapter's number prints: its contents row, its opening page ("Chapter 6.1"), its PDF outline entry ("Chapter 6.1: Title"), its EPUB opener, its figure numbers (Figure 6.1.2), the EPUB index's links to it, a glossary entry's `(ch. N)`, and the binder's own messages. **An empty string prints no number at all**, for an introduction or a preface bound as a chapter: its contents row has no number, its opening page shows only its part, and its outline entry is the bare title. Its figures fall back to the chapter's place in the book (Figure 1.1 for the first chapter), which can coincide with another chapter's label, so give a chapter with figures a label. The contents page widens its number column to fit the longest label, and the Figures page widens its own to fit a label plus ".N". `sections` and a glossary's `(ch. N)` still name a chapter by its place among the chapters, as before, so in the example above `"chapters": [1, 2, 3]` is the unnumbered chapter, chapter 1 and chapter 1.1. A list of the wrong length, or an entry that is not a string, stops the bind with the reason. The checkers do not read `labels`: a label is how a chapter prints, not what it is.
 - `code_wrap: true` wraps a fenced line wider than the measure onto the next line instead of clipping it at the margin, so no character is lost from the page or from the text layer. The long-line warning (**Type size**) becomes a count of the lines that wrap. Leave it off for code whose line breaks carry meaning on the page; turn it on for a book that quotes source formatted wider than the measure, where the alternative is losing the tail of every long line. PDF only: the EPUB always wraps, since it reflows.
