@@ -415,7 +415,7 @@ figure.figure {
 figure.figure > svg,
 figure.figure > img {
   display: block; width: 100%; height: auto;
-  max-height: 6.9in; margin: 0 auto;
+  max-height: ${figmaxh}in; margin: 0 auto;
 }
 figure.figure > svg { overflow: visible; }
 /* An img sized width 100% and capped in height keeps neither proportion once
@@ -438,7 +438,7 @@ figure.figure figcaption .fignum {
    own labels stay legible. The caption stays aligned to the text column. */
 figure.figure-wide { margin-left: -0.5in; margin-right: -0.5in; }
 figure.figure-wide > svg,
-figure.figure-wide > img { max-height: 6.4in; }
+figure.figure-wide > img { max-height: ${widefigmaxh}in; }
 figure.figure-wide figcaption { margin-left: 0.5in; margin-right: 0.5in; }
 .chapter hr { border: none; border-top: 1px solid #e0e0e0; margin: 1.2em 0; }
 .chapter a { color: #1a1a1a; text-decoration: underline; }
@@ -724,6 +724,11 @@ def build_css(body_pt: float = BASELINE_BODY_PT, code_size: float | None = None,
     sizes["preflow"] = PRE_WRAP if code_wrap else PRE_CLIP
     sizes["tocnum"] = f"{toc_em:g}"
     sizes["fignum"] = f"{fig_em:g}"
+    # Not type sizes either: the figure height caps. They come from the same
+    # constants svg_legibility and raster_metrics measure against, so the size
+    # a check reports and the size the page prints cannot drift apart.
+    sizes["figmaxh"] = f"{FIGURE_MAX_HEIGHT_IN:g}"
+    sizes["widefigmaxh"] = f"{WIDE_FIGURE_MAX_HEIGHT_IN:g}"
     return Template(CSS_TEMPLATE).substitute(sizes)
 
 
@@ -1826,9 +1831,13 @@ WIDE_ASPECT = 2.6
 # into the size that actually prints.
 COLUMN_MEASURE_PT = 432.0   # 6.0in
 WIDE_MEASURE_PT = 504.0     # 7.0in
-# The figure height caps in the stylesheet (max-height on figure.figure > img).
-# A raster tall enough to reach one prints narrower than its measure, so its
-# resolution is figured from the cap, not the measure (raster_metrics).
+# The figure height caps, which build_css writes into the stylesheet as
+# max-height on figure.figure > svg and > img. A figure tall enough to reach
+# one prints narrower than its measure, so both its legibility (svg_legibility)
+# and its resolution (raster_metrics) are figured from the cap, not the measure.
+# The wide cap never bites in practice: a figure is wide only at WIDE_ASPECT or
+# more, so at 7.0in across it stands at most 2.7in high. It is applied anyway,
+# so the checks follow the stylesheet if either number moves.
 FIGURE_MAX_HEIGHT_IN = 6.9
 WIDE_FIGURE_MAX_HEIGHT_IN = 6.4
 # The one legibility floor, matching references/diagram-style.md rather than
@@ -1887,12 +1896,21 @@ def svg_min_font_px(svg: str) -> float | None:
     return min(sizes) if sizes else None
 
 
-def svg_legibility(svg: str, wide: bool) -> tuple[float, float] | None:
-    """(smallest rendered point size, viewBox width), or None if unknowable.
+def svg_legibility(svg: str, wide: bool, capped: bool = False
+                   ) -> tuple[float, float, float | None] | None:
+    """(smallest rendered point size, viewBox width, the height cap in inches
+    when it set the width or else None), or None if unknowable.
 
     An SVG scales to its column, so the size written in the source is not the
     size that prints. Slide-sized art with 10px labels lands near 3pt in a book
     column, which is the single most common way a figure fails silently.
+
+    `capped` is for figures, as in raster_metrics. A figure's height is capped
+    (FIGURE_MAX_HEIGHT_IN), and one tall enough to reach the cap is drawn at
+    its own aspect inside it, so it prints narrower than the column and its
+    type shrinks with it. Measured at the column, a 300x600 figure with 8px
+    labels reads 11.5pt and passes; under the cap it prints 3.45in wide and its
+    labels at 6.6pt. A slide sits in its own column with no height cap.
     """
     m = VIEWBOX_RE.search(svg)
     smallest = svg_min_font_px(svg)
@@ -1905,7 +1923,13 @@ def svg_legibility(svg: str, wide: bool) -> tuple[float, float] | None:
     if len(nums) != 4 or nums[2] <= 0:
         return None
     measure_pt = WIDE_MEASURE_PT if wide else COLUMN_MEASURE_PT
-    return smallest * measure_pt / nums[2], nums[2]
+    held = None
+    if capped and nums[3] > 0:
+        cap_in = WIDE_FIGURE_MAX_HEIGHT_IN if wide else FIGURE_MAX_HEIGHT_IN
+        under_cap = cap_in * 72.0 * nums[2] / nums[3]
+        if under_cap < measure_pt:
+            measure_pt, held = under_cap, cap_in
+    return smallest * measure_pt / nums[2], nums[2], held
 
 
 def svg_aspect(svg: str) -> float | None:
@@ -2136,9 +2160,14 @@ def figurize(body_html: str, chapter_num: int, counter: list[int],
         is_wide = bool(aspect and aspect >= WIDE_ASPECT)
         wide = " figure-wide" if is_wide else ""
         if source is not None:
-            legible = svg_legibility(source, is_wide)
+            legible = svg_legibility(source, is_wide, capped=True)
             if legible:
-                figures[-1]["min_pt"], figures[-1]["vb_width"] = legible
+                figures[-1]["min_pt"], figures[-1]["vb_width"] = legible[:2]
+                # Say when the height cap set the width, since a figure that
+                # fails only because it is tall is fixed differently, by
+                # drawing it shorter, than one whose type is simply too small.
+                if legible[2]:
+                    figures[-1]["height_cap_in"] = legible[2]
         elif raster is not None:
             # Both measurements need the measure the figure actually prints
             # at, so they wait until is_wide is known, exactly as the SVG
@@ -4538,9 +4567,11 @@ def main(argv: list[str]) -> int:
             print(f"  {len(cramped)} figure(s) will print text below "
                   f"{MIN_LEGIBLE_PT:.0f}pt and need their type scaled up:")
             for f in sorted(cramped, key=lambda x: x["min_pt"])[:8]:
+                held = (f", held to {f['height_cap_in']:g}in high"
+                        if f.get("height_cap_in") else "")
                 print(f"    Figure {f['number']}: smallest label "
-                      f"{f['min_pt']:.1f}pt (viewBox {f['vb_width']:.0f} wide) "
-                      f"- {f['caption'][:44]}")
+                      f"{f['min_pt']:.1f}pt (viewBox {f['vb_width']:.0f} wide"
+                      f"{held}) - {f['caption'][:44]}")
             if len(cramped) > 8:
                 print(f"    ...and {len(cramped) - 8} more")
             print("  See references/diagram-style.md, 'The sizing rule'.")

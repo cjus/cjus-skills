@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 600" role="img" aria-labelledby="t">
+  <title id="t">A tall figure whose labels survive the cap</title>
+  <rect width="300" height="600" fill="#FFFFFF"/>
+  <rect x="10" y="10" width="280" height="580" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text x="20" y="40" font-family="sans-serif" font-size="12" fill="#1A1A1A">TallClearLabel</text>
+</svg>

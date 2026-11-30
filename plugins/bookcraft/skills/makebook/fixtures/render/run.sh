@@ -33,6 +33,11 @@
 #                  viewBox's units, since read as markerWidth units it puts
 #                  the tip 8px short of the label
 #   book folder    nothing is written into it
+#   names          case/ holds Clash.svg, clash.svg and Clash.grey.svg, in three
+#                  folders. Rendered together they make six distinct PNGs:
+#                  clash-2 for the one that differs only by case, since on a
+#                  case-insensitive volume its PNGs would replace Clash's, and
+#                  Clash.grey-2, since its colour render would be Clash's grey
 #   missing file   a figure line naming a file not on disk exits 1, naming it
 #
 # The toolchain is optional on a laptop and required in CI, as in bind/: with no
@@ -116,6 +121,22 @@ if [ "$before" = "$after" ]; then
 else
   report 1 "book folder: files appeared"
   diff <(printf '%s\n' "$before") <(printf '%s\n' "$after") | sed 's/^/      | /'
+fi
+
+# Three figures whose PNG names would collide: two that differ only by case,
+# and one whose name ends the way a grey render's does. Each must keep its own
+# pair of PNGs, on a case-insensitive volume as on any other.
+out=$("$py" "$script" "$here/case/upper/Clash.svg" "$here/case/lower/clash.svg" \
+  "$here/case/grey/Clash.grey.svg" --out "$tmp/case" 2>&1); rc=$?
+got=$(cd "$tmp/case" && ls | sort | tr '\n' ' ')
+want="Clash.grey-2.grey.png Clash.grey-2.png Clash.grey.png Clash.png clash-2.grey.png clash-2.png "
+if [ "$rc" -eq 0 ] && [ "$got" = "$want" ] \
+  && ! cmp -s "$tmp/case/Clash.png" "$tmp/case/clash-2.png" \
+  && ! cmp -s "$tmp/case/Clash.grey.png" "$tmp/case/Clash.grey-2.png"; then
+  report 0 "names: a case-only clash and a .grey clash each get their own PNGs"
+else
+  report 1 "names: expected six distinct PNGs for three clashing names (exit $rc)"
+  printf '      | want: %s\n      | got:  %s\n' "$want" "$got"
 fi
 
 printf '\nA missing one.\n\n![](diagrams/not-there.svg)\n' >> "$tmp/book/01-figures.md"
