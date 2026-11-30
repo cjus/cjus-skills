@@ -38,7 +38,17 @@ rendered_pt = svg_font_px × (measure_pt ÷ viewBox_width)
 ```
 
 `measure_pt` is **432** for a normal figure (6.0in text column) and **504** for
-a wide one (7.0in). Body text in the book is 11.8pt, and **8pt is the floor for
+a wide one (7.0in), unless the figure is tall enough to reach the height cap
+(below). Then it prints narrower than the column, and the width it prints at is
+the measure:
+
+```
+measure_pt = min(432, 6.9in × 72 × viewBox_width ÷ viewBox_height)
+```
+
+A figure more than 1.15 times as tall as it is wide reaches the cap. A 300×600
+figure prints 3.45in across, not 6.0in, so its 8px labels land at 6.6pt rather
+than the 11.5pt the column alone would give them. Body text in the book is 11.8pt, and **8pt is the floor for
 a figure label**. That is one number, not a recommendation sitting above a
 looser tool threshold: `MIN_LEGIBLE_PT` in `build-book.py` is the same 8.0, so
 what this file asks for is what the builder fails you on.
@@ -46,7 +56,9 @@ what this file asks for is what the builder fails you on.
 **"Smallest that clears 8pt" is the column to design against**, because it is
 where a figure usually goes wrong: the size looks fine in the source and lands
 under the floor only after the SVG scales to the column. It is the true minimum
-in half-pixel steps, so anything below it fails the build.
+in half-pixel steps, so anything below it fails the build. The table is for a
+figure no taller than 1.15 times its width; a taller one needs its type larger
+still, by the ratio of the column to the width it prints at.
 
 | viewBox width | Multiplier (normal) | 14px reads as | Smallest that clears 8pt | For ~10pt, write |
 |---|---|---|---|---|
@@ -66,7 +78,12 @@ will print below 8pt, with the measured size and the viewBox width:
 ```
   12 figure(s) will print text below 8pt and need their type scaled up:
     Figure 1.1: smallest label 3.2pt (viewBox 1340 wide) - The seven-stage ...
+    Figure 2.4: smallest label 6.6pt (viewBox 300 wide, held to 6.9in high) - ...
 ```
+
+"Held to 6.9in high" means the height cap set the width, and the figure fails
+because it is tall. Drawing it shorter, or splitting it in two, fixes that as
+well as larger type does.
 
 Widening the figure does not rescue art at 3pt; going from the 6.0in column to
 the 7.0in bleed buys 17 percent, and 3.2pt becomes 3.7pt. The type has to be
@@ -85,8 +102,12 @@ so a figure cannot bleed further than this whatever margins it is given.
 
 Height is capped at 6.9in (6.4in for wide figures) so a tall diagram never
 pushes its own caption onto the next page.
-A tall raster that reaches the cap is drawn at its own aspect inside it,
-narrower than the column, never stretched to the column's width.
+A tall figure that reaches the cap, SVG or raster, is drawn at its own aspect
+inside it, narrower than the column, never stretched to the column's width.
+The builder measures its type at that narrower width, so a tall figure is held
+to the 8pt floor at the size it prints. The wide cap is never reached in
+practice: a wide figure is at least 2.6 times wider than it is tall, so at 7.0in
+across it stands at most 2.7in high.
 
 ## Raster figures
 

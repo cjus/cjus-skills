@@ -162,7 +162,8 @@ jobs:
   # The binder is not installed here: it needs 3.12 and install.sh's venv, which
   # the job above covers. So every makebook fixture that binds, renders or crops
   # through that venv skips (bind, save-scripts, labels, patterns, render,
-  # screens and raster-aspect, the patterns one after its static checks), as
+  # screens, raster-aspect and height-cap, the patterns one after its static
+  # checks), as
   # does the one check in createbook/fixtures/book-model that reads the binder's
   # chapter records. The suite runs without --strict, and the step then fails on
   # any other skip, so the relaxation stops at those named below.
@@ -194,6 +195,7 @@ jobs:
                             -e 'makebook/labels/run.sh' -e 'makebook/patterns/run.sh' \
                             -e 'makebook/render/run.sh' -e 'makebook/screens/run.sh' \
                             -e 'makebook/raster-aspect/run.sh' \
+                            -e 'makebook/height-cap/run.sh' \
                             -e 'createbook/book-model/run.sh passed with 1 check(s) skipped' || true)
           if [ -n "$extra" ]; then
             echo "skipped beyond the binder's own checks:"

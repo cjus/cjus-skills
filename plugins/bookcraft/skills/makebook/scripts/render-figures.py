@@ -176,11 +176,26 @@ def chapter_figures(folder: Path) -> tuple[list[tuple[str, str]], list[str]]:
 
 
 def unique(name: str, taken: set[str]) -> str:
+    """A name for a figure's PNGs that no earlier figure's PNGs share.
+
+    Compared without case, because the macOS default volume is
+    case-insensitive: "Flow" and "flow" are two figures, and with only their
+    case to tell them apart the second one's PNGs would land on the first
+    one's while both were reported rendered. The later one gets a suffix and
+    keeps its own case, "flow-2".
+
+    `taken` holds the output files claimed so far, not the names, since a
+    figure writes two: "x.png" and "x.grey.png". A figure named "x.grey"
+    would write its colour render over x's grey one, so it too takes a suffix.
+    """
+    def files(stem: str) -> tuple[str, str]:
+        return f"{stem}.png".casefold(), f"{stem}.grey.png".casefold()
+
     out, n = name, 1
-    while out in taken:
+    while any(f in taken for f in files(out)):
         n += 1
         out = f"{name}-{n}"
-    taken.add(out)
+    taken.update(files(out))
     return out
 
 

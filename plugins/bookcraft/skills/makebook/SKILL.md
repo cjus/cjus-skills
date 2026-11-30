@@ -292,7 +292,9 @@ It draws each figure at the width it prints at, 6.0in, or 7.0in for one wide
 enough to bleed, or narrower for one tall enough to reach the height cap, and
 writes it twice: `<name>.png` in colour and
 `<name>.grey.png` with the colour taken out, which is how an e-ink screen or a
-monochrome printer will show it. It uses the Chromium the binder already runs,
+monochrome printer will show it. A figure whose name matches an earlier one's
+but for case, or one named like an earlier figure's grey render, is written as
+`<name>-2`, so on a case-insensitive volume no figure's PNGs replace another's. It uses the Chromium the binder already runs,
 so it adds nothing to install, and it writes into a new temporary folder (or
 `--out`), never into the book. Give it SVG files instead of a folder to check a
 figure before placing it. In each pair, look for:
@@ -312,7 +314,9 @@ reports nothing about it.
 The one rule worth repeating here: **an SVG scales to the column, so the font
 size you write is not the size that prints.** A 14px label in a 1280-wide
 viewBox renders at about 4.5pt, which no one can read. Design at a viewBox width
-of 640 to 900. Slide art almost always needs its type scaled up first.
+of 640 to 900. Slide art almost always needs its type scaled up first. A figure
+more than 1.15 times as tall as it is wide reaches the 6.9in height cap and
+prints narrower than the column, and the bind measures its type at that width.
 
 Three authoring forms, all equivalent:
 
