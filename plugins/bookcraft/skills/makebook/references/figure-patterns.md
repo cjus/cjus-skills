@@ -214,3 +214,80 @@ their words: built, awaiting sign-off, not built yet, broken.
 Use it for where a system stands: what exists, what is waiting, what is
 planned, what is broken. The status word is what carries the meaning. The mark
 only repeats it for a reader who sees colour.
+
+## Screenshots
+
+A screenshot is the one figure a book cannot draw: it shows what the product
+looks like, so the reader can recognise it. The rules below are what made
+fourteen of them print legibly in the trial behind this catalog.
+
+**Capturing stays with the operator's own tooling.** How to reach a screen,
+sign in and load the right data depends on the product, so this skill takes
+captures as given and does the rest. Ask for them with these rules:
+
+- **Capture at 2x**, a device pixel ratio of 2, so a crop has the pixels to
+  print sharply. At 2x, a canvas 600 CSS px wide prints at 200 DPI in the
+  column, clear of the binder's 150 DPI warning.
+- **Use a light theme.** A dark screen prints as a block of ink, and on a grey
+  e-ink display its text and its panels sink into one tone.
+- **Use demonstration data.** Never a real customer, a real name or a real
+  record. A book is handed on, and a screenshot is the part of it nobody thinks
+  to check.
+
+**Crop to the panel the paragraph discusses**, never the whole window. A
+window 1,440 CSS px wide prints the product's 13px text under 4pt. Make crops
+with `scripts/crop-screens.py` from a spec beside the captures:
+
+```bash
+${CLAUDE_PLUGIN_ROOT}/scripts/bookcraft-python \
+  ${CLAUDE_PLUGIN_ROOT}/skills/makebook/scripts/crop-screens.py books/<book-slug>/diagrams/screens.json
+```
+
+```json
+{
+  "scale": 2,
+  "text_px": 13,
+  "crops": [
+    {"name": "settings-panel", "capture": "captures/settings.png",
+     "regions": [[24, 96, 480, 320]]},
+    {"name": "before-and-after", "capture": "captures/editor.png",
+     "regions": [[0, 40, 560, 120], [0, 400, 560, 120]]}
+  ]
+}
+```
+
+Each region is `[x, y, width, height]` in CSS px, as the browser's inspector
+measures them. Several regions of one capture stack on one canvas, each
+framed: that is how to show two parts of a screen that sit far apart without
+the empty space between them. The script frames every crop with a hairline on
+a light grey canvas at least 600 CSS px wide, and never lets that canvas grow
+more than 1.15 times as tall as it is wide. Past that, the binder's 6.9in
+height cap would shrink the figure, and its text with it. It refuses a region
+that runs past the edge of its capture.
+
+**Read the print-size report.** For each crop, it gives the size the product's
+own text will print at, worked out from the binder's own measures, and a WARN
+under 8pt. Crop width decides it. In the trial, crops 450 to 800 CSS px wide
+printed 13px text at about 7 to 9.5pt, and two crops near 1,000 px printed
+it near 6.5pt. A crop under 8pt reads, but
+badly: crop tighter, or stack two narrower regions in place of one wide one.
+
+**Look at every crop.** The script cannot see a panel's border clipped by a
+region drawn a few pixels short, which the trial's renders caught, nor a label
+cut in half. Open each PNG before placing it.
+
+**Caption in the screen's own words.** A raster has no `<title>`, so its
+caption is the alt text: `![The Members tab, with Invite at the top
+right](diagrams/settings-panel.png)`. Name what is on the screen as the screen
+names it, so a reader can find it in the product.
+
+**Record each capture in `diagrams/README.md`**: the product's version, the
+demonstration data loaded, and the scenario on screen. A screenshot goes stale
+as soon as the product changes, and that line is what lets a later
+`/updatebook` run know which captures to retake.
+
+**Show what changes when a screen cannot be captured.** Some things never
+appear in a page screenshot. In the trial, the open list of a native select
+menu was one: no page screenshot showed it. Show the
+screen before and after the choice, stacked as two regions, and let the prose
+name the choice.

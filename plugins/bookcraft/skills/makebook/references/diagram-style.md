@@ -123,6 +123,11 @@ Treat the second block as a list of figures **you** have to check, by opening
 the built PDF and reading them. Redrawing as SVG is the way to hand that job
 back to the builder.
 
+**A screenshot cannot be redrawn**, so crop it instead. `scripts/crop-screens.py`
+frames the panel the paragraph needs, and reports the size the product's own
+text will print at, which is the check the builder cannot make
+(`figure-patterns.md § Screenshots`).
+
 ## Required scaffolding
 
 Every figure carries these, matching the 32 diagrams this style was derived from:

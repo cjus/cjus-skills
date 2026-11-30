@@ -69,50 +69,9 @@ else
   printf '      | want: %s\n      | got:  %s\n' "$want" "$got"
 fi
 
-# Width, and colour, read from the PNGs with nothing but the standard library:
-# requirements.txt carries no image library, and the check should not add one.
-pngs=$("$py" - "$tmp/png" <<'EOF'
-import struct, sys, zlib
-from pathlib import Path
-
-def decode(path):
-    data = path.read_bytes()
-    pos, idat, w = 8, b"", 0
-    while pos < len(data):
-        n, kind = struct.unpack(">I4s", data[pos:pos + 8])
-        body = data[pos + 8:pos + 8 + n]
-        if kind == b"IHDR":
-            w, h, depth, ctype = struct.unpack(">IIBB", body[:10])
-            bpp = {2: 3, 6: 4}[ctype]
-            assert depth == 8
-        elif kind == b"IDAT":
-            idat += body
-        pos += 12 + n
-    raw, stride = zlib.decompress(idat), w * bpp
-    rows, prev, i = [], bytearray(stride), 0
-    for _ in range(h):
-        f, line = raw[i], bytearray(raw[i + 1:i + 1 + stride])
-        i += 1 + stride
-        for x in range(stride):
-            a = line[x - bpp] if x >= bpp else 0
-            b, c = prev[x], prev[x - bpp] if x >= bpp else 0
-            if f == 1: line[x] = (line[x] + a) & 255
-            elif f == 2: line[x] = (line[x] + b) & 255
-            elif f == 3: line[x] = (line[x] + (a + b) // 2) & 255
-            elif f == 4:
-                p = a + b - c
-                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
-                line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
-        rows.append(line)
-        prev = line
-    chroma = max(max(r[x:x + 3]) - min(r[x:x + 3]) for r in rows[::4] for x in range(0, stride, bpp * 4))
-    return w, chroma
-
-for p in sorted(Path(sys.argv[1]).glob("*.png")):
-    w, chroma = decode(p)
-    print(f"{p.name}\t{w}\t{chroma}")
-EOF
-)
+# Width, and colour, read from the PNGs by pngread.py, with nothing but the
+# standard library.
+pngs=$("$py" "$here/pngread.py" summary "$tmp"/png/*.png | cut -f1,2,4)
 width_of() { printf '%s\n' "$pngs" | awk -F'\t' -v n="$1" '$1 == n {print $2}'; }
 if [ "$(width_of good.png)" = 1152 ] && [ "$(width_of 01-figures-inline-1.png)" = 1152 ] \
   && [ "$(width_of 01-figures-inline-2.png)" = 1344 ]; then

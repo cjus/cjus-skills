@@ -15,7 +15,7 @@ refresh status only; newly discovered work goes under `## Deferred`, never as ne
 - [x] Phase 2: the figure pass under "rich" — a figure for every concept with a shape, text diagrams redrawn as SVG, existing limits kept
 - [x] Phase 3: the layout catalog — `figure-patterns.md` (geometry, mark meanings, ten layouts), template SVGs under `makebook/references/patterns/`, pointers from `diagram-style.md` and `§ Diagrams`
 - [x] Phase 4: look before binding — `render-figures.py` (colour and grey PNGs), makebook step 4 runs it, two new checklist items
-- [ ] Phase 5: screenshots — `crop-screens.py` (framed crops, width and aspect limits, print-size report, stacked regions), `figure-patterns.md § Screenshots`
+- [x] Phase 5: screenshots — `crop-screens.py` (framed crops, width and aspect limits, print-size report, stacked regions), `figure-patterns.md § Screenshots`
 - [ ] Phase 6: raster stretch — `object-fit: contain` on `figure.figure > img` in `build-book.py`, plus a tall-raster aspect fixture
 - [ ] Phase 7: housekeeping — plugin README, version bump, changelog entry
 
