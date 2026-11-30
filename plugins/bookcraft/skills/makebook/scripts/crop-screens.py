@@ -32,7 +32,9 @@ The spec is a JSON file. Paths in it are relative to the spec itself:
 - `text_px` is the product's body text in CSS px, 13 by default. It is what the
   print-size report is measured against.
 - `out` is where the crops are written, the spec's own folder by default;
-  `--out` overrides it. Each crop is written as `<name>.png`.
+  `--out` overrides it. Each crop is written as `<name>.png`. A crop whose file
+  would land on a capture the spec names, or on an earlier crop in the same
+  run, is refused, so a capture is never replaced by its own crop.
 
 Each region is drawn with a hairline border on a light grey canvas with 24 CSS
 px around it and between stacked regions. The canvas is at least 600 CSS px
@@ -182,6 +184,12 @@ def main(argv: list[str]) -> int:
     out = args.out or (root / spec.get("out", "."))
     out.mkdir(parents=True, exist_ok=True)
 
+    # Every capture the spec names, so no crop is written over one. A crop
+    # named after its capture, in the folder the captures sit in, would replace
+    # the only copy of a screen that may not be capturable again.
+    captures = {(root / c["capture"]).resolve() for c in spec["crops"]
+                if isinstance(c, dict) and isinstance(c.get("capture"), str)}
+    targets: set[Path] = set()
     failed = written = small = 0
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True)
@@ -193,12 +201,23 @@ def main(argv: list[str]) -> int:
                 print(f"FAIL  {exc}")
                 failed += 1
                 continue
+            target = (out / f"{name}.png").resolve()
+            if target in captures:
+                print(f"FAIL  {name}: {target.name} would be written over a capture the spec "
+                      f"names; rename the crop or set \"out\" to another folder")
+                failed += 1
+                continue
+            if target in targets:
+                print(f"FAIL  {name}: an earlier crop in this spec is already named {name}")
+                failed += 1
+                continue
+            targets.add(target)
             width, height, spots = layout(regions)
             page.set_viewport_size({"width": width, "height": height})
             page.set_content(page_html(path, cap_css, regions, width, height, spots))
             page.wait_for_function(
                 "[...document.images].every(i => i.complete && i.naturalWidth)")
-            page.locator("#canvas").screenshot(path=str(out / f"{name}.png"))
+            page.locator("#canvas").screenshot(path=str(target))
             written += 1
 
             wide = width / height >= bb.WIDE_ASPECT

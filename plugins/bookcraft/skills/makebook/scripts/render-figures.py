@@ -10,15 +10,17 @@ and the arrowhead sitting on the next box's label is only seen by whoever reads
 that page. This puts each figure in front of the person drawing it, at the width
 it will print, once in colour and once in grey, before the bind.
 
-Given a book folder, it renders every figure the chapters place: each SVG an
-image line on its own references, and each inline SVG, fenced or raw. Images
-under the folder book.json's `slide_figures` names are slides, not figures, and
-are skipped, as are raster figures, which have nothing to render. Given SVG
+Given a book folder, it renders every SVG figure the bind would place, found
+by the binder's own reading of the chapters: each SVG a standalone image
+references, and each inline SVG, fenced or raw. Images under the folder
+book.json's `slide_figures` names are slides, not figures, and are skipped, as
+are raster figures, which have nothing to render. Given SVG
 files, it renders those, which is how a figure is checked before it is placed.
 
-Each figure is drawn at the width it prints at, 6.0in, or 7.0in for one wide
-enough to bleed, using the binder's own measures and its wide-figure rule, so
-the type in the PNG is the size the page will carry. `--scale` sets the device
+Each figure is drawn at the width it prints at: 6.0in, or 7.0in for one wide
+enough to bleed, or less for one tall enough to reach the height cap, using the
+binder's own measures, wide-figure rule and caps, so the type in the PNG is the
+size the page will carry. `--scale` sets the device
 pixel ratio, 2 by default, which is enough to read 8pt type in the image.
 
 The grey render applies CSS `filter: grayscale(1)` to the figure, which is how
@@ -28,8 +30,9 @@ differ by hue shows it here.
 
 It also reports any arrowhead that lands on text. That is the defect the trial
 behind figure-patterns.md caught by rendering, where boxes 16px apart left the
-heads on the next box's label. It is measured, not judged: the head's points,
-read from the rendered geometry, against each text element's box. A line that
+heads on the next box's label. It is measured, not judged: the head is placed
+from its marker's size and reference point, along the path's last direction,
+and its points are tested against each text element's box. A line that
 runs past its box is not measured, because a line ending inside a lane or a
 panel is often correct, so that one is for the eye.
 
@@ -43,7 +46,6 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
-import re
 import sys
 import tempfile
 from pathlib import Path
@@ -66,15 +68,14 @@ def _load_binder():
 bb = _load_binder()
 from playwright.sync_api import sync_playwright  # noqa: E402  (bb checked it is installed)
 
-FENCE_RE = re.compile(r"^\s*(```|~~~)\s*(\S*)")
-IMAGE_LINE_RE = re.compile(r'^\s*!\[[^\]]*\]\(\s*([^)\s]+)(?:\s+"[^"]*")?\s*\)\s*$')
 PX_PER_PT = 4 / 3
 
-# Run in the page, once per figure. Every element that draws an arrowhead is
-# sampled along its last head-length of path, at the tip, the middle and the
-# base, and each point is tested against every text element's box. The head's
-# length comes from its marker: markerWidth, scaled by the stroke unless the
-# marker is sized in user space, which is the trap figure-patterns.md names.
+# Run in the page, once per figure. For every element that draws an arrowhead,
+# the head is placed from its marker: it ends at its tip, markerWidth - refX
+# beyond the path's end along the path's last direction, and starts markerWidth
+# back from there, both scaled by the stroke unless the marker is sized in user
+# space, which is the trap figure-patterns.md names. Five points from base to
+# tip are tested against every text element's box.
 ARROW_JS = r"""
 () => {
   const svg = document.querySelector('#fig svg');
@@ -86,17 +87,24 @@ ARROW_JS = r"""
     if (!ref || ref === 'none') continue;
     const id = (ref.match(/#([^)"']+)/) || [])[1];
     const marker = id && svg.querySelector('#' + CSS.escape(id));
-    let head = 10;
+    let head = 10, over = 0;
     if (marker) {
       const mw = parseFloat(marker.getAttribute('markerWidth') || '3');
-      const sw = parseFloat(getComputedStyle(el).strokeWidth) || 1;
-      head = marker.getAttribute('markerUnits') === 'userSpaceOnUse' ? mw : mw * sw;
+      const refX = parseFloat(marker.getAttribute('refX') || '0');
+      const k = marker.getAttribute('markerUnits') === 'userSpaceOnUse'
+        ? 1 : (parseFloat(getComputedStyle(el).strokeWidth) || 1);
+      head = mw * k;
+      over = (mw - refX) * k;
     }
     const len = el.getTotalLength();
+    const end = el.getPointAtLength(len), back = el.getPointAtLength(Math.max(0, len - 1));
+    const dx = end.x - back.x, dy = end.y - back.y, n = Math.hypot(dx, dy) || 1;
+    const ux = dx / n, uy = dy / n;
     const m = el.getScreenCTM();
-    for (const back of [0, head / 2, head]) {
-      const p = el.getPointAtLength(Math.max(0, len - back));
-      const x = m.a * p.x + m.c * p.y + m.e, y = m.b * p.x + m.d * p.y + m.f;
+    for (let i = 0; i <= 4; i++) {
+      const d = over - head * i / 4;          // distance past the path's end
+      const px = end.x + ux * d, py = end.y + uy * d;
+      const x = m.a * px + m.c * py + m.e, y = m.b * px + m.d * py + m.f;
       const t = texts.find(t => x >= t.box.left - 1 && x <= t.box.right + 1
                               && y >= t.box.top - 1 && y <= t.box.bottom + 1);
       if (t) { hits.push(t.label); break; }
@@ -109,52 +117,49 @@ ARROW_JS = r"""
 
 def chapter_figures(folder: Path) -> tuple[list[tuple[str, str]], list[str]]:
     """(name, svg source) for every SVG figure the book's chapters place, and
-    the problems met finding them."""
+    the problems met finding them.
+
+    Found the way the binder finds them, not by a reading of its own: each
+    chapter is rendered by the binder's load_chapters, and the binder's four
+    figure patterns run over that HTML in figurize's order, each match stashed
+    so a later pattern cannot reach inside it. A fence inside a longer fence,
+    an indented code block, a `./` before a slide's path: each is whatever the
+    bind makes of it, because it is the bind's own reading.
+    """
     book = bb.book_model.read(folder)
     slides = bb.slide_dir_of(book["config"])
     found: list[tuple[str, str]] = []
     problems: list[str] = []
     seen: set[Path] = set()
-    for rec in bb.book_model.chapters(book):
-        path = folder / rec["name"]
-        lines = path.read_text(encoding="utf-8").splitlines()
-        stem, inline, i = path.stem, 0, 0
-        while i < len(lines):
-            line = lines[i]
-            fence = FENCE_RE.match(line)
-            if fence:
-                # A fenced block is skipped whole, so an image line inside one
-                # is code, not a figure. An svg fence is an inline figure.
-                mark, info = fence.group(1), fence.group(2).lower()
-                j = i + 1
-                while j < len(lines) and not lines[j].lstrip().startswith(mark):
-                    j += 1
-                if info == "svg":
-                    inline += 1
-                    found.append((f"{stem}-inline-{inline}", "\n".join(lines[i + 1:j])))
-                i = j + 1
+    for ch in bb.load_chapters(folder, book):
+        stem, html, inline = ch["path"].stem, ch["body_html"], [0]
+
+        def stash(svg: str) -> str:
+            inline[0] += 1
+            found.append((f"{stem}-inline-{inline[0]}", svg))
+            return "@@RENDERFIG@@"
+
+        html = bb.SVG_FENCE_RE.sub(
+            lambda m: stash(bb.html_mod.unescape(m.group(1)).strip()), html)
+        html = bb.SVG_PARA_RE.sub(lambda m: stash(m.group(1)), html)
+        html = bb.SVG_BARE_RE.sub(lambda m: stash(m.group(1)), html)
+        for m in bb.IMG_PARA_RE.finditer(html):
+            ref = bb.SRC_RE.search(m.group(1))
+            if not ref:
                 continue
-            if line.lstrip().startswith("<svg"):
-                j = i
-                while j < len(lines) and "</svg>" not in lines[j]:
-                    j += 1
-                inline += 1
-                found.append((f"{stem}-inline-{inline}", "\n".join(lines[i:j + 1])))
-                i = j + 1
+            raw = bb.html_mod.unescape(ref.group(1))
+            if not raw.lower().endswith(".svg"):
+                continue                      # a raster: nothing to render
+            if slides and raw.lstrip("./").startswith(slides):
+                continue                      # a slide, not a figure
+            target = (folder / raw).resolve()
+            if target in seen:
                 continue
-            img = IMAGE_LINE_RE.match(line)
-            if img:
-                ref = img.group(1)
-                if ref.lower().endswith(".svg") and not (slides and ref.startswith(slides)):
-                    target = (folder / ref).resolve()
-                    if target in seen:
-                        pass
-                    elif not target.is_file():
-                        problems.append(f"{rec['name']}: {ref} is not on disk")
-                    else:
-                        seen.add(target)
-                        found.append((Path(ref).stem, target.read_text(encoding="utf-8")))
-            i += 1
+            if not target.is_file():
+                problems.append(f"{ch['path'].name}: {raw} is not on disk")
+                continue
+            seen.add(target)
+            found.append((Path(raw).stem, target.read_text(encoding="utf-8")))
     return found, problems
 
 
@@ -216,7 +221,11 @@ def main(argv: list[str]) -> int:
                 failed += 1
                 continue
             wide = aspect >= bb.WIDE_ASPECT
-            width = round((bb.WIDE_MEASURE_PT if wide else bb.COLUMN_MEASURE_PT) * PX_PER_PT)
+            # The measure, unless the figure is tall enough to reach the height
+            # cap, which then decides its width, as it does on the page.
+            measure_px = (bb.WIDE_MEASURE_PT if wide else bb.COLUMN_MEASURE_PT) * PX_PER_PT
+            cap_px = (bb.WIDE_FIGURE_MAX_HEIGHT_IN if wide else bb.FIGURE_MAX_HEIGHT_IN) * 96
+            width = round(min(measure_px, cap_px * aspect))
             hits: list[str] = []
             try:
                 for grey in (False, True):
@@ -237,7 +246,7 @@ def main(argv: list[str]) -> int:
                 failed += 1
                 continue
             rendered += 1
-            kind = "wide, 7.0in" if wide else "6.0in"
+            kind = ("wide, " if wide else "") + f"{width / 96:.2f}in"
             print(f"ok    {name}: rendered at {kind} ({width}px), colour and grey")
             for label in dict.fromkeys(hits):
                 print(f"WARN  {name}: an arrowhead lands on the text \"{label}\"")

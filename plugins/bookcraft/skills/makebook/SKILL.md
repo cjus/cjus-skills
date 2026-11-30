@@ -289,7 +289,8 @@ ${CLAUDE_PLUGIN_ROOT}/scripts/bookcraft-python \
 ```
 
 It draws each figure at the width it prints at, 6.0in, or 7.0in for one wide
-enough to bleed, and writes it twice: `<name>.png` in colour and
+enough to bleed, or narrower for one tall enough to reach the height cap, and
+writes it twice: `<name>.png` in colour and
 `<name>.grey.png` with the colour taken out, which is how an e-ink screen or a
 monochrome printer will show it. It uses the Chromium the binder already runs,
 so it adds nothing to install, and it writes into a new temporary folder (or

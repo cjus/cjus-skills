@@ -21,6 +21,9 @@
 #                  for each crop that takes it under 8pt
 #   refusals       a region past the capture's edge and a capture not on disk
 #                  each fail, naming the crop, while the rest are still written
+#   overwrites     a crop named after its own capture, in the folder the
+#                  capture sits in, is refused and the capture is left byte for
+#                  byte as it was; so is a second crop with an earlier one's name
 #
 # The toolchain is optional on a laptop and required in CI, as in bind/: with no
 # venv this prints skip and exits 0, and --strict (implied by $CI) turns that
@@ -102,6 +105,7 @@ else
 fi
 
 size() { "$py" "$pngread" summary "$crops/$1.png" 2>/dev/null | cut -f2,3 | tr '\t' x; }
+size_of() { "$py" "$pngread" summary "$1" 2>/dev/null | cut -f2,3 | tr '\t' x; }
 pixel() { "$py" "$pngread" pixel "$crops/$1.png" "$2" "$3" 2>/dev/null; }
 
 # single: a 300x200 region centred on a 600x248 canvas, so at scale 2 its left
@@ -158,6 +162,29 @@ if has "FAIL  outside: region [800, 40, 200, 100] runs past the capture, which i
 else
   report 1 "refusals: expected FAIL lines for outside and missing, and no file for either"
   printf '%s\n' "$out" | grep -E '^FAIL' | sed 's/^/      | /'
+fi
+
+# A second spec writing into the captures' own folder: a crop named after its
+# capture would replace it, and two crops sharing a name would replace each
+# other.
+cp "$tmp/captures/screen.png" "$tmp/captures/before.png"
+cat > "$tmp/captures/same-folder.json" <<'JSON'
+{"crops": [
+  {"name": "screen", "capture": "screen.png", "regions": [[40, 40, 300, 200]]},
+  {"name": "dup", "capture": "screen.png", "regions": [[40, 40, 300, 200]]},
+  {"name": "dup", "capture": "screen.png", "regions": [[40, 300, 300, 200]]}
+]}
+JSON
+out=$("$py" "$script" "$tmp/captures/same-folder.json" 2>&1); rc=$?
+if [ "$rc" -eq 1 ] \
+  && has "FAIL  screen: screen.png would be written over a capture the spec names" \
+  && has "FAIL  dup: an earlier crop in this spec is already named dup" \
+  && cmp -s "$tmp/captures/screen.png" "$tmp/captures/before.png" \
+  && [ "$(size_of "$tmp/captures/dup.png")" = 1200x496 ]; then
+  report 0 "overwrites: no crop replaces its capture or an earlier crop, and the capture is untouched"
+else
+  report 1 "overwrites: expected both refusals, an untouched capture and one dup.png (exit $rc)"
+  printf '%s\n' "$out" | grep -E '^(ok|FAIL)' | sed 's/^/      | /'
 fi
 
 exit "$fails"

@@ -4,22 +4,29 @@
 # alone.
 #
 # book/ places a referenced figure twice, an inline figure in an svg fence, a
-# raw inline figure wide enough to bleed, a slide under its slide_figures
-# folder, an image line inside a markdown fence, and a figure whose arrowhead,
-# sized by its stroke, lands on the next box's label across a 16px gap.
+# raw inline figure wide enough to bleed, a figure tall enough to reach the
+# height cap, a slide under its slide_figures folder (once plainly and once
+# with a leading ./), an image line inside a markdown fence, an svg fence inside
+# a longer fence, an image line in an indented code block, and a figure whose
+# path stops short of the next box's label while its arrowhead, sized by its
+# stroke and set past the path's end by refX="0", lands on it.
 #
 # What is checked, and against what:
 #
-#   figures        exactly four render, each in colour and in grey: the
+#   figures        exactly five render, each in colour and in grey: the
 #                  referenced figure once although it is placed twice, both
-#                  inline figures, and the bad arrow; not the slide, and not
-#                  the image line inside the fence
-#   width          each prints at its measure: 576 CSS px for a column figure
-#                  and 672 for one wide enough to bleed, at --scale 2
+#                  inline figures, the tall one and the bad arrow; not the
+#                  slide either way it is written, and none of the three
+#                  examples held in code, which the binder does not place
+#                  either, so none of them fails as a missing file
+#   width          each prints at its width: 576 CSS px for a column figure,
+#                  672 for one wide enough to bleed, and 397 for the tall one,
+#                  whose 6.9in cap decides it, at --scale 2
 #   grey           every .grey.png has no colour left in it, and the colour
 #                  render of the same figure does
 #   arrowheads     the bad arrow is reported, naming the label it lands on,
-#                  and nothing else is
+#                  and nothing else is; only the head reaches the label, so
+#                  the check passes only if the head is placed from its marker
 #   book folder    nothing is written into it
 #   missing file   a figure line naming a file not on disk exits 1, naming it
 #
@@ -61,9 +68,9 @@ fi
 report 0 "the book renders"
 
 got=$(cd "$tmp/png" && ls | sort | tr '\n' ' ')
-want="01-figures-inline-1.grey.png 01-figures-inline-1.png 01-figures-inline-2.grey.png 01-figures-inline-2.png bad-arrow.grey.png bad-arrow.png good.grey.png good.png "
+want="01-figures-inline-1.grey.png 01-figures-inline-1.png 01-figures-inline-2.grey.png 01-figures-inline-2.png bad-arrow.grey.png bad-arrow.png good.grey.png good.png tall.grey.png tall.png "
 if [ "$got" = "$want" ]; then
-  report 0 "figures: four render in colour and grey; the slide and the fenced image line do not"
+  report 0 "figures: five render in colour and grey; slides and examples held in code do not"
 else
   report 1 "figures: rendered files differ"
   printf '      | want: %s\n      | got:  %s\n' "$want" "$got"
@@ -74,10 +81,10 @@ fi
 pngs=$("$py" "$here/pngread.py" summary "$tmp"/png/*.png | cut -f1,2,4)
 width_of() { printf '%s\n' "$pngs" | awk -F'\t' -v n="$1" '$1 == n {print $2}'; }
 if [ "$(width_of good.png)" = 1152 ] && [ "$(width_of 01-figures-inline-1.png)" = 1152 ] \
-  && [ "$(width_of 01-figures-inline-2.png)" = 1344 ]; then
-  report 0 "width: 576 CSS px in the column, 672 for the figure that bleeds, at scale 2"
+  && [ "$(width_of 01-figures-inline-2.png)" = 1344 ] && [ "$(width_of tall.png)" = 794 ]; then
+  report 0 "width: 576 CSS px in the column, 672 for the figure that bleeds, 397 under the height cap"
 else
-  report 1 "width: expected 1152px for column figures and 1344px for the wide one"
+  report 1 "width: expected 1152px for column figures, 1344px for the wide one and 794px for the tall one"
   printf '%s\n' "$pngs" | sed 's/^/      | /'
 fi
 grey_bad=$(printf '%s\n' "$pngs" | awk -F'\t' '$1 ~ /\.grey\.png$/ && $3 > 2 {print $1}')

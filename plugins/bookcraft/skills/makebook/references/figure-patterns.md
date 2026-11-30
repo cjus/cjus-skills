@@ -46,10 +46,12 @@ these sizes are a minimum for it, not a target.
 | Inset of a box inside a lane, panel or scope | at least 16px |
 | Line pitch inside a box | 20px |
 
-**The 28px is the rule that bites.** At 16px apart, a 10px arrowhead leaves
-6px of shaft, and the head lands on the next box's label. Rendering the
-figures caught exactly that in the trial behind this catalog (issue #137). At
-28px the shaft is at least 16px, and the head stops clear of the border.
+**The 28px is the rule that bites.** In the trial behind this catalog (issue
+#137), boxes stood 16px apart and rendering the figures showed the arrowheads
+landing on the next box's label. A 16px gap holds a 10px head with 6px of shaft
+only if the head is exactly 10px and stops exactly at the border; a head scaled
+by its stroke, or set past the path's end, crosses it. At 28px a 10px head has
+at least 16px of shaft and room to stop clear of the border.
 
 **Size the arrowhead in user space.** A `<marker>` scales with the stroke by
 default, so the 10px head in `figure-template.svg` draws 20px long on a 2px

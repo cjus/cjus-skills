@@ -36,6 +36,26 @@ An image line inside a code fence is code, not a figure.
 ![](diagrams/not-a-figure.svg)
 ```
 
+A fence inside a longer fence is an example, not a figure.
+
+````markdown
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300"><title>An example</title></svg>
+```
+````
+
+A slide written with a leading `./`, which is still a slide.
+
+![](./diagrams/slides/slide.svg)
+
+An image line in an indented code block is code.
+
+    ![](diagrams/indented-not-a-figure.svg)
+
+A figure tall enough to reach the height cap.
+
+![](diagrams/tall.svg)
+
 An arrowhead on a label.
 
 ![](diagrams/bad-arrow.svg)
