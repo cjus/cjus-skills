@@ -9,13 +9,15 @@
 # with a leading ./), an image line inside a markdown fence, an svg fence inside
 # a longer fence, an image line in an indented code block, and a figure whose
 # path stops short of the next box's label while its arrowhead, sized by its
-# stroke and set past the path's end by refX="0", lands on it.
+# stroke and set past the path's end by refX="0", lands on it; and one whose
+# marker declares its own viewBox, so that refX is in viewBox units and the tip
+# sits at the path's end, 4px inside the next box's label.
 #
 # What is checked, and against what:
 #
-#   figures        exactly five render, each in colour and in grey: the
+#   figures        exactly six render, each in colour and in grey: the
 #                  referenced figure once although it is placed twice, both
-#                  inline figures, the tall one and the bad arrow; not the
+#                  inline figures, the tall one and the two bad arrows; not the
 #                  slide either way it is written, and none of the three
 #                  examples held in code, which the binder does not place
 #                  either, so none of them fails as a missing file
@@ -24,9 +26,12 @@
 #                  whose 6.9in cap decides it, at --scale 2
 #   grey           every .grey.png has no colour left in it, and the colour
 #                  render of the same figure does
-#   arrowheads     the bad arrow is reported, naming the label it lands on,
-#                  and nothing else is; only the head reaches the label, so
-#                  the check passes only if the head is placed from its marker
+#   arrowheads     both bad arrows are reported, each naming the label it lands
+#                  on, and nothing else is. Only the head reaches the first
+#                  label, so it is reported only if the head is placed from its
+#                  marker; the second is reported only if refX is read in its
+#                  viewBox's units, since read as markerWidth units it puts
+#                  the tip 8px short of the label
 #   book folder    nothing is written into it
 #   missing file   a figure line naming a file not on disk exits 1, naming it
 #
@@ -68,9 +73,9 @@ fi
 report 0 "the book renders"
 
 got=$(cd "$tmp/png" && ls | sort | tr '\n' ' ')
-want="01-figures-inline-1.grey.png 01-figures-inline-1.png 01-figures-inline-2.grey.png 01-figures-inline-2.png bad-arrow.grey.png bad-arrow.png good.grey.png good.png tall.grey.png tall.png "
+want="01-figures-inline-1.grey.png 01-figures-inline-1.png 01-figures-inline-2.grey.png 01-figures-inline-2.png bad-arrow.grey.png bad-arrow.png good.grey.png good.png tall.grey.png tall.png viewbox-arrow.grey.png viewbox-arrow.png "
 if [ "$got" = "$want" ]; then
-  report 0 "figures: five render in colour and grey; slides and examples held in code do not"
+  report 0 "figures: six render in colour and grey; slides and examples held in code do not"
 else
   report 1 "figures: rendered files differ"
   printf '      | want: %s\n      | got:  %s\n' "$want" "$got"
@@ -96,10 +101,12 @@ else
 fi
 
 warns=$(printf '%s\n' "$out" | grep '^WARN' || true)
-if [ "$warns" = 'WARN  bad-arrow: an arrowhead lands on the text "Overrun label"' ]; then
-  report 0 "arrowheads: the head on the label is reported, and nothing else is"
+want_warns='WARN  viewbox-arrow: an arrowhead lands on the text "Viewbox label"
+WARN  bad-arrow: an arrowhead lands on the text "Overrun label"'
+if [ "$warns" = "$want_warns" ]; then
+  report 0 "arrowheads: both heads on labels are reported, viewBox marker included, and nothing else is"
 else
-  report 1 "arrowheads: expected exactly one WARN, for bad-arrow"
+  report 1 "arrowheads: expected exactly two WARNs, for viewbox-arrow and bad-arrow"
   printf '%s\n' "${warns:-(none)}" | sed 's/^/      | /'
 fi
 

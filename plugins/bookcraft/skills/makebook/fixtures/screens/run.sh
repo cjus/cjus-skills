@@ -23,7 +23,9 @@
 #                  each fail, naming the crop, while the rest are still written
 #   overwrites     a crop named after its own capture, in the folder the
 #                  capture sits in, is refused and the capture is left byte for
-#                  byte as it was; so is a second crop with an earlier one's name
+#                  byte as it was, and so is one whose name differs from the
+#                  capture's only by case, since macOS's default volume ignores
+#                  it; so is a second crop with an earlier one's name, in any case
 #
 # The toolchain is optional on a laptop and required in CI, as in bind/: with no
 # venv this prints skip and exits 0, and --strict (implied by $CI) turns that
@@ -171,19 +173,21 @@ cp "$tmp/captures/screen.png" "$tmp/captures/before.png"
 cat > "$tmp/captures/same-folder.json" <<'JSON'
 {"crops": [
   {"name": "screen", "capture": "screen.png", "regions": [[40, 40, 300, 200]]},
+  {"name": "SCREEN", "capture": "screen.png", "regions": [[40, 40, 300, 200]]},
   {"name": "dup", "capture": "screen.png", "regions": [[40, 40, 300, 200]]},
-  {"name": "dup", "capture": "screen.png", "regions": [[40, 300, 300, 200]]}
+  {"name": "Dup", "capture": "screen.png", "regions": [[40, 300, 300, 200]]}
 ]}
 JSON
 out=$("$py" "$script" "$tmp/captures/same-folder.json" 2>&1); rc=$?
 if [ "$rc" -eq 1 ] \
   && has "FAIL  screen: screen.png would be written over a capture the spec names" \
-  && has "FAIL  dup: an earlier crop in this spec is already named dup" \
+  && has "FAIL  SCREEN: SCREEN.png would be written over a capture the spec names" \
+  && has "FAIL  Dup: an earlier crop in this spec is already named Dup, ignoring case" \
   && cmp -s "$tmp/captures/screen.png" "$tmp/captures/before.png" \
   && [ "$(size_of "$tmp/captures/dup.png")" = 1200x496 ]; then
-  report 0 "overwrites: no crop replaces its capture or an earlier crop, and the capture is untouched"
+  report 0 "overwrites: no crop replaces its capture or an earlier crop, in any case, and the capture is untouched"
 else
-  report 1 "overwrites: expected both refusals, an untouched capture and one dup.png (exit $rc)"
+  report 1 "overwrites: expected three refusals, an untouched capture and one dup.png (exit $rc)"
   printf '%s\n' "$out" | grep -E '^(ok|FAIL)' | sed 's/^/      | /'
 fi
 

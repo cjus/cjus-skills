@@ -34,7 +34,8 @@ The spec is a JSON file. Paths in it are relative to the spec itself:
 - `out` is where the crops are written, the spec's own folder by default;
   `--out` overrides it. Each crop is written as `<name>.png`. A crop whose file
   would land on a capture the spec names, or on an earlier crop in the same
-  run, is refused, so a capture is never replaced by its own crop.
+  run, is refused, so a capture is never replaced by its own crop. Names are
+  compared ignoring case, because macOS's default volume ignores it.
 
 Each region is drawn with a hairline border on a light grey canvas with 24 CSS
 px around it and between stacked regions. The canvas is at least 600 CSS px
@@ -87,6 +88,14 @@ MEDIA = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg",
 
 class SpecError(Exception):
     pass
+
+
+def same_file_key(path: Path) -> str:
+    """A key two paths share when they can name the same file: resolved, then
+    case-folded, since the default volume on macOS ignores case. On a
+    case-sensitive volume this refuses a few crops that would not have
+    collided, which is the cheap direction to be wrong in."""
+    return str(path.resolve()).casefold()
 
 
 def layout(regions: list[list[float]]) -> tuple[int, int, list[tuple[float, float]]]:
@@ -187,9 +196,12 @@ def main(argv: list[str]) -> int:
     # Every capture the spec names, so no crop is written over one. A crop
     # named after its capture, in the folder the captures sit in, would replace
     # the only copy of a screen that may not be capturable again.
-    captures = {(root / c["capture"]).resolve() for c in spec["crops"]
+    # Compared case-folded: macOS's default volume ignores case, so a crop named
+    # Settings.png lands on the capture settings.png although the two paths
+    # differ as strings.
+    captures = {same_file_key(root / c["capture"]) for c in spec["crops"]
                 if isinstance(c, dict) and isinstance(c.get("capture"), str)}
-    targets: set[Path] = set()
+    targets: set[str] = set()
     failed = written = small = 0
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True)
@@ -202,16 +214,18 @@ def main(argv: list[str]) -> int:
                 failed += 1
                 continue
             target = (out / f"{name}.png").resolve()
-            if target in captures:
+            key = same_file_key(target)
+            if key in captures:
                 print(f"FAIL  {name}: {target.name} would be written over a capture the spec "
                       f"names; rename the crop or set \"out\" to another folder")
                 failed += 1
                 continue
-            if target in targets:
-                print(f"FAIL  {name}: an earlier crop in this spec is already named {name}")
+            if key in targets:
+                print(f"FAIL  {name}: an earlier crop in this spec is already named {name}, "
+                      f"ignoring case")
                 failed += 1
                 continue
-            targets.add(target)
+            targets.add(key)
             width, height, spots = layout(regions)
             page.set_viewport_size({"width": width, "height": height})
             page.set_content(page_html(path, cap_css, regions, width, height, spots))

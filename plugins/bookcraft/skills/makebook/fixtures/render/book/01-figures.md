@@ -56,6 +56,10 @@ A figure tall enough to reach the height cap.
 
 ![](diagrams/tall.svg)
 
+An arrowhead from a marker with its own viewBox, on a label.
+
+![](diagrams/viewbox-arrow.svg)
+
 An arrowhead on a label.
 
 ![](diagrams/bad-arrow.svg)

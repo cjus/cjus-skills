@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300"
+     role="img" aria-labelledby="vb-t vb-d">
+  <title id="vb-t">An arrowhead from a marker with its own viewBox, landing on a label</title>
+  <desc id="vb-d">The marker declares a 10 by 10 viewBox drawn into a 6 by 6 box, with refX at the tip, so its tip is the path's end, 4px inside the next box's label.</desc>
+  <defs>
+    <marker id="vb-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/>
+    </marker>
+  </defs>
+  <rect width="720" height="300" fill="#FFFFFF"/>
+  <rect x="24" y="124" width="200" height="52" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text x="40" y="155" style="font: 400 15px sans-serif" fill="#1F2937">Before</text>
+  <rect x="240" y="124" width="200" height="52" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text x="246" y="155" style="font: 400 15px sans-serif" fill="#1F2937">Viewbox label</text>
+  <path d="M224,150 H250" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#vb-arrow)"/>
+</svg>

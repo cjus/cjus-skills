@@ -71,11 +71,16 @@ from playwright.sync_api import sync_playwright  # noqa: E402  (bb checked it is
 PX_PER_PT = 4 / 3
 
 # Run in the page, once per figure. For every element that draws an arrowhead,
-# the head is placed from its marker: it ends at its tip, markerWidth - refX
-# beyond the path's end along the path's last direction, and starts markerWidth
-# back from there, both scaled by the stroke unless the marker is sized in user
-# space, which is the trap figure-patterns.md names. Five points from base to
-# tip are tested against every text element's box.
+# the head is placed from its marker: it ends at its tip, taken as the right
+# edge of the marker's box, which lies (box width - refX) beyond the path's end
+# along the path's last direction, and starts one box width back from there.
+# Without a viewBox the box is markerWidth wide and refX is in those units. With
+# one, the box is the viewBox, refX is in its units, and both scale by
+# markerWidth / viewBox width (the smaller of the two axes' ratios, as the
+# default preserveAspectRatio fits it). Either way the whole is scaled by the
+# stroke unless the marker is sized in user space, which is the trap
+# figure-patterns.md names. Five points from base to tip are tested against
+# every text element's box.
 ARROW_JS = r"""
 () => {
   const svg = document.querySelector('#fig svg');
@@ -90,11 +95,18 @@ ARROW_JS = r"""
     let head = 10, over = 0;
     if (marker) {
       const mw = parseFloat(marker.getAttribute('markerWidth') || '3');
+      const mh = parseFloat(marker.getAttribute('markerHeight') || '3');
       const refX = parseFloat(marker.getAttribute('refX') || '0');
       const k = marker.getAttribute('markerUnits') === 'userSpaceOnUse'
         ? 1 : (parseFloat(getComputedStyle(el).strokeWidth) || 1);
-      head = mw * k;
-      over = (mw - refX) * k;
+      const vb = (marker.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+      let minX = 0, boxW = mw, s = 1;
+      if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) {
+        minX = vb[0]; boxW = vb[2];
+        s = Math.min(mw / vb[2], mh / vb[3]);
+      }
+      head = boxW * s * k;
+      over = (minX + boxW - refX) * s * k;
     }
     const len = el.getTotalLength();
     const end = el.getPointAtLength(len), back = el.getPointAtLength(Math.max(0, len - 1));
