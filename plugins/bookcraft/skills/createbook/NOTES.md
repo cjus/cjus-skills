@@ -1655,3 +1655,54 @@ prose that describes the drawing.
 border, and a text diagram left unredrawn in a `"rich"` book. The first two are for the eye, on
 `render-figures.py`'s renders and on the crops. The third needs a drawing told apart from program
 output, which no check here attempts.
+
+## Everyday words in a narrower sense, 2026-11-30
+
+A primer written for a newcomer used "scanner" for one specific kind of program and never said
+so. A human reader found the gap after the book was bound. Every safeguard the skill had passed
+it, each for its own reason, and none of them was broken: the word fell between them.
+
+**The trial.**
+
+| Measure | Found |
+|---|---|
+| Uses of "scanner" | 15, in all five chapters, and in 4 of the 10 figures |
+| First use | Chapter 1, in a sentence about what the subject's standard is not. Chapter 2 used the word again before chapter 3 said anything about the tool |
+| Knowledge boundary | 31 terms on the new side, and "scanner" on neither side |
+| Term ledger and glossary | No row and no entry, although three glossary definitions used the word |
+| First reader | Noted that the book called the tool "scanning tool", "scanner" and "tool", and that a screen's word "collector" was never explained |
+| Revision brief | Fixed "scanner" as the one name for the tool, and assigned no definition and no ledger row |
+| Second reader | Repeated the book's passing clause in its own answers and flagged nothing |
+| Fix | One sentence in chapter 1 defining the word in bold, then the term ledger, the glossary, the index term list and the knowledge boundary |
+
+**Why each safeguard missed it.**
+
+- **The writing rule** (`primer.md`: define a new term at first use) reaches only the terms the
+  outline gives a chapter. A chapter agent is not told to define a word nobody listed.
+- **The outline** puts on a chapter's row every term on the new side of the boundary. "Scanner"
+  looked like an everyday word, so it was on neither side, and nothing obliged any row to carry it.
+- **The reader test** is the backstop, but its reader is a model that already knows the word in
+  the subject's sense. Told to treat an unexplained term as unknown, it still could not feel this
+  one missing, and a passing clause read as enough.
+- **The revision brief** fixed a naming inconsistency the first reader did find. Settling the
+  spelling left the word exactly as undefined as before, now with one spelling.
+
+**Decisions.**
+
+- **The boundary's new side names the everyday words.** Run, scan, commit, finding: wherever the
+  book uses a word a reader owns in a looser meaning, it goes on a line of its own under the new
+  side, and from there onto a chapter's row, or the book avoids the word. Putting them on the new
+  side is what brings them under the rules that already work: a chapter row, a definition at first
+  use, a ledger row and a glossary entry.
+- **The gate shows them on their own line.** Mixed in with the new terms, they read as more terms.
+  Apart, the operator can strike one this reader already knows and add one the model missed. The
+  model is the worst judge here, for the reason the reader test failed.
+- **The reader lists what it took from outside the book**, every word whose meaning it supplied
+  itself, whether or not it felt like a problem. Asking for stumbles relies on the reader noticing
+  a gap; asking for a list relies only on it reporting where a meaning came from, which it can do.
+  The session writing the brief checks each entry against the term ledger and the boundary, since
+  revisers never see the outline.
+- **A naming decision reaches the term ledger.** A brief that fixes one name for a thing also names
+  the chapter that defines it, and the row and the glossary entry follow.
+- **No script.** Which everyday words a subject narrows is a judgement about the subject and the
+  reader. A word list would be wrong for every book but the one it came from.
