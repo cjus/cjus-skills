@@ -66,7 +66,7 @@ Running the script is the last step, not the first. A makebook run is:
 1. **Read every chapter in full.** Not the titles, not the first paragraph. The figure decisions in step 3 are made against the argument each chapter actually makes, and a title cannot tell you that.
 2. **Set up the folder:** a `book.json` if the book wants a subtitle, cover text, or section groupings; a `terms.txt` if the index should be curated (see **The index**).
 3. **Decide where a figure would help, and where it would not.** This is the step that makes the result a book rather than a concatenation, and it is a judgment about the material. See **Deciding where a figure helps** below. A book declaring `"figures": "rich"` asks a different question here, and redraws every diagram its chapters drew in text (**An illustrated book**, below). Write the decisions down.
-4. **Author the figures** you decided on, against `references/diagram-style.md`, and place each one in its chapter.
+4. **Author the figures** you decided on, against `references/diagram-style.md`, and place each one in its chapter. **Then render them with `render-figures.py`, and look at each figure in colour and in grey before binding** (**Look before binding**, under **Diagrams**). Fix what the renders show and render again. A figure is cheaper to fix here than after it is bound.
 5. **Build**, read the report, and **look at the pages that carry figures** in the finished PDF. A figure that renders wrong fails silently.
 6. **Run `epubcheck` on the EPUB** if it is installed. A package a device would reject is not visible from the report.
 7. Report: page count, figure count and where they went (for a book replacing an earlier edition, also how many of its figures were placed again and how many passed over), the scripts attached and any save the build could not cover, the index source, anything the legibility check flagged, and the EPUB's validation result.
@@ -279,6 +279,34 @@ mark means: blue for a step, amber for a gate or a sign-off, dashed grey for a
 way off the main path or something not built yet, and red only with a word or
 an X. Every figure in a book should use the same marks, and an illustrated
 book draws enough figures for that to matter.
+
+**Look before binding.** Render every figure the chapters place, and look at
+both images of each one:
+
+```bash
+${CLAUDE_PLUGIN_ROOT}/scripts/bookcraft-python \
+  ${CLAUDE_PLUGIN_ROOT}/skills/makebook/scripts/render-figures.py books/<book-slug>
+```
+
+It draws each figure at the width it prints at, 6.0in, or 7.0in for one wide
+enough to bleed, and writes it twice: `<name>.png` in colour and
+`<name>.grey.png` with the colour taken out, which is how an e-ink screen or a
+monochrome printer will show it. It uses the Chromium the binder already runs,
+so it adds nothing to install, and it writes into a new temporary folder (or
+`--out`), never into the book. Give it SVG files instead of a folder to check a
+figure before placing it. In each pair, look for:
+
+- **an arrowhead over text.** The script reports one where it finds it, naming
+  the label, but look anyway;
+- **a line that runs past its box**, or stops short of it. No script checks
+  this, because a line ending inside a lane or a panel is often right;
+- **two marks that mean different things and look the same in grey**
+  (`references/diagram-style.md § Colour on an e-ink screen`);
+- **a label clipped by its box**, or by the edge of the figure.
+
+A defect in the figures shows on the PNG, at the size it will print, before
+any page is built. On the bound page it is one figure among many, and the bind
+reports nothing about it.
 
 The one rule worth repeating here: **an SVG scales to the column, so the font
 size you write is not the size that prints.** A 14px label in a 1280-wide

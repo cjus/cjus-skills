@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300"
+     role="img" aria-labelledby="ba-t ba-d">
+  <title id="ba-t">An arrowhead that lands on the next box's label</title>
+  <desc id="ba-d">Two boxes 16px apart; the arrowhead, scaled by its stroke, overruns the gap.</desc>
+  <defs>
+    <marker id="ba-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#6B7280"/>
+    </marker>
+  </defs>
+  <rect width="720" height="300" fill="#FFFFFF"/>
+  <rect x="24" y="124" width="200" height="52" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text x="40" y="155" style="font: 400 15px sans-serif" fill="#1F2937">Before</text>
+  <rect x="240" y="124" width="200" height="52" rx="6" fill="#EBF0F6" stroke="#2F5FA0" stroke-width="2"/>
+  <text x="246" y="155" style="font: 400 15px sans-serif" fill="#1F2937">Overrun label</text>
+  <path d="M224,150 H252" stroke="#6B7280" stroke-width="2" fill="none" marker-end="url(#ba-arrow)"/>
+</svg>

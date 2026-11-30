@@ -18,6 +18,8 @@
 #                  landing on a label
 #   bind           all ten bind as figures in one chapter, and the binder's own
 #                  legibility check finds none below 8pt
+#   render         render-figures.py renders all ten and finds no arrowhead
+#                  landing on text in any of them
 #
 # The static checks need only python3. The bind needs the binder's venv: with
 # none this prints skip for it and exits 0, and --strict in the suite (implied
@@ -32,6 +34,7 @@ export LC_ALL=C
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 refs="$here/../../references"
 binder="$here/../../scripts/build-book.py"
+renderer="$here/../../scripts/render-figures.py"
 
 fails=0
 report() {
@@ -151,6 +154,14 @@ if printf '%s\n' "$out" | grep -q 'need their type scaled up'; then
   printf '%s\n' "$out" | grep -A10 'need their type scaled up' | sed 's/^/      | /'
 else
   report 0 "bind: the binder's legibility check finds no template under 8pt"
+fi
+
+out=$("$py" "$renderer" "$refs"/patterns/*.svg --out "$tmp/png" 2>&1); rc=$?
+if [ "$rc" -eq 0 ] && printf '%s\n' "$out" | grep -q "^$count of $count figure(s) rendered .*; 0 arrowhead(s) on text$"; then
+  report 0 "render: all $count render, and no arrowhead lands on text"
+else
+  report 1 "render: every template should render with no arrowhead on text (exit $rc)"
+  printf '%s\n' "$out" | grep -E '^(FAIL|WARN)|rendered' | sed 's/^/      | /'
 fi
 
 exit "$fails"

@@ -217,8 +217,9 @@ sips -s format png --matchTo /System/Library/ColorSync/Profiles/Generic\ Gray\ P
   diagrams/thing.png --out /tmp/grey.png
 ```
 
-For an SVG, the faster check is to open it in a browser with
-`filter: grayscale(1)` on the root element, or simply to ask of each pair of
+For an SVG, the faster check is `scripts/render-figures.py`, which writes a grey
+render of every figure beside its colour one (`SKILL.md § Diagrams`). By hand,
+open it in a browser with `filter: grayscale(1)` on the root element, or simply to ask of each pair of
 coloured marks: *if these were both mid-grey, would the figure still say what
 it says?* If the answer is no, add a label.
 
@@ -270,6 +271,16 @@ long enough to bury the text around it.
 Only a **standalone** image becomes a figure. An image inside a sentence stays
 inline and is not numbered.
 
+## Look before binding
+
+Run `scripts/render-figures.py` on the book, or on the figure, and look at both
+PNGs it writes, colour and grey, before the bind (`SKILL.md § Diagrams`). The two
+checklist items below about arrowheads and lines are read off those renders.
+The first is the fault the trial behind `figure-patterns.md` found by looking,
+where boxes stood 16px apart and the arrowheads landed on the next box's text.
+The second is the same slip of geometry in another place. The script reports
+the first and cannot judge the second, so look for both.
+
 ## Checklist
 
 - [ ] viewBox width 640–900, and every label at least 8pt once scaled
@@ -282,5 +293,7 @@ inline and is not numbered.
       carries a label, a dash pattern, a shape, or 2 grey steps between them
 - [ ] every tint bordered, since all five sit within 3 grey steps of each other
 - [ ] still says what it says in grey, checked rather than assumed
+- [ ] no arrowhead over text, in the colour render or the grey one
+- [ ] no line past its box, in the colour render or the grey one
 - [ ] no external references: no `<image href>` to a URL, no webfont
 - [ ] renders correctly at 6.0in wide, checked in the built PDF rather than assumed
