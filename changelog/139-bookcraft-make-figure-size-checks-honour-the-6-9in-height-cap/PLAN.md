@@ -62,12 +62,21 @@ Relevant code:
 
 ## Status
 
-All four phases done. 32 of 32 fixtures pass under `--strict`; the new `height-cap` fixture fails
-three assertions on main's binder, and the render fixture's `names` case fails on main's
-`render-figures.py`.
+All four phases done, closing 2026-11-30. 32 of 32 fixtures pass under `--strict`; the new
+`height-cap` fixture fails three assertions on main's binder, and the render fixture's `names` case
+fails on main's `render-figures.py`. PR #140, CI green on all 10 jobs. Pre-test review and close
+review both APPROVE (`pr-review-2026-11-30.md`, `pr-review-2026-11-30-close.md`).
 
 Phase 2 note: the wide variant cannot reach its 6.4in cap. A figure is wide only at
 `WIDE_ASPECT` 2.6 or more, so at 7.0in it stands at most 2.7in high. The fixture asserts the
 capped measure leaves a wide figure at the full 7.0in instead.
 
 ## Deferred
+
+- `svg_legibility` returns a plain 3-tuple; a NamedTuple would name the fields (close review, 🟢).
+- APFS also folds Unicode normalization (NFC vs NFD), which `casefold()` in `unique()` does not
+  (pre-test review, dropped there as too unlikely).
+
+Triage at close (2026-11-30): all DROP, nothing ticketed. The NamedTuple is a readability
+preference with no symptom; the NFC/NFD collision has no plausible occasion; the pre-test review's
+question about naming the source file beside a suffixed render predates this branch.
