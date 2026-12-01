@@ -12,14 +12,16 @@ revision brief in `reader-test.md`, and the term row in `updatebook/SKILL.md`.
 The objective is fixed here and is immutable for the life of the branch. Later updates
 refresh status only; newly discovered work goes under `## Deferred`, never as new scope.
 
-## Deferred`, never as new scope.
-
 ## Plan
 
 - [x] Phase 1: knowledge boundary (`createbook/SKILL.md` § 2 and § 3)
 - [x] Phase 2: reader test (`reader-test.md`: Stumbles, words the reader already knew, revision brief)
 - [x] Phase 3: `updatebook/SKILL.md` § 2 term row
 - [x] Phase 4: `NOTES.md` trial record, changelog entry, version bump
+
+Status, 2026-11-30: complete. Implemented in `e074a12`. The close review approved it, and
+its two important findings were applied in the close commit: a word used before its defining
+chapter, and § 8b's outline of the reader test. Fixture suite 32/0.
 
 ## Open Questions
 

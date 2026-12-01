@@ -15,3 +15,11 @@ narrower sense, so a book defines each one, or avoids it, before it is bound.
 - **`updatebook/SKILL.md`**: the boundary's new side moves with the term ledger, in the § 2 "Adds or retires a term" row and in § 4's carry list.
 - `NOTES.md § Everyday words in a narrower sense, 2026-11-30` records the trial. Also the README's gate and reader-test paragraphs, and version 1.22.0, a minor bump because the instructions behave differently.
 - Fixture suite: 32 passed, 0 failed.
+
+### 2026-11-30 17:01:00 MST
+
+- The close review: APPROVE (`pr-review-2026-11-30-close.md`). Applied its two important findings:
+  - The revision brief catches a word first used in an earlier chapter than the one the ledger gives it.
+  - `createbook/SKILL.md § 8b` names the "words it already knew" list and the brief's check of it.
+- Also from the review: `reader-test.md` now cites "items 3 and 4", and the glossary entry applies only where the book declares a glossary.
+- A stray line in `PLAN.md` removed. A script editing the plan had matched a backticked mention of `## Deferred` in the prose instead of the heading.
