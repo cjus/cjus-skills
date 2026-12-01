@@ -32,7 +32,7 @@ There is no level below H2. The opening paragraph, the sober pair and the close 
 
 ### In short
 
-Under narration the section is opt-in, through `"overview": true` in `book.json`. Its summary is called the walk: what the chapter argues, in the order it argues it, for someone who has not read it.
+Under narration the section is on by default: `/createbook` writes `"overview": true` into every new narration book's `book.json`, and an operator who wants a book without it drops the key. A book that declares nothing carries no section and passes as it always did. Its summary is called the walk: what the chapter argues, in the order it argues it, for someone who has not read it.
 
 The section exists because every later chapter opens on the noun the previous chapter closed on, and that noun arrives with a definite article already attached (`chapter-prose.md § Reference`). Read in order it lands. Read by jumping to one chapter, which is how a finished book is actually used, the article points at a referent the reader never had, and the opening paragraph is the worst place in the chapter to lose them.
 

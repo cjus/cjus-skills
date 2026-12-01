@@ -1,0 +1,12 @@
+{
+  "subtitle": "Four primer chapters, each misplacing or misusing its In short",
+  "byline": "The bookcraft fixtures",
+  "profile": "primer",
+  "description": [
+    "A fixture for check-book.sh under the primer profile with `overview` declared. Chapter 1 has no `## In short`. Chapter 2 puts a paragraph between the H1 and the section. Chapter 3 opens its summary with a carried-in line. Chapter 4 leaves the section empty. Each fails the run, and nothing else does."
+  ],
+  "tags": false,
+  "provenance": true,
+  "suggested_reading": true,
+  "overview": true
+}

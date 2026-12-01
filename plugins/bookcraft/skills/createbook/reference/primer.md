@@ -50,7 +50,7 @@ Facts have three possible origins, and they are not equal.
 
 ## Marks
 
-After every paragraph, list, table and fenced block, put one line saying what it rests on, including a table or block above the first paragraph. The grammar is `chapter-prose.md § Provenance`: context sources by the keys `book.json` gives them, `web <id>` for a ledger entry, `fill` for your own explanation, `assertion <id>` for an entry in `assertions.json`, joined with semicolons. The reader never sees these lines.
+After every paragraph, list, table and fenced block, put one line saying what it rests on, including a table or block above the first paragraph. `## In short` and the closing section take none. The grammar is `chapter-prose.md § Provenance`: context sources by the keys `book.json` gives them, `web <id>` for a ledger entry, `fill` for your own explanation, `assertion <id>` for an entry in `assertions.json`, joined with semicolons. The reader never sees these lines.
 
 ```
 <!-- src: build-guide § Caching; web 4; fill (the example) -->
@@ -66,7 +66,8 @@ After every paragraph, list, table and fenced block, put one line saying what it
 ## Shape and length
 
 - **First line: `# The chapter title`**, exactly as the outline gives it. No other H1, and no frontmatter.
-- **Open with the move the outline assigns.** Never open by summarising earlier chapters. Never open by promising what the reader will learn.
+- **Then `## In short`**, directly under the H1 with nothing between them (§ In short). It is required wherever `book.json` declares `overview`, which every new primer does.
+- **Then open with the move the outline assigns.** The opening never repeats the summary: the reader read it a moment ago, so the opening starts in its own words. Never open by summarising earlier chapters.
 - **Use `##` headings that say what a section is about,** as many as the chapter needs. An `###` inside a section is fine where it helps a reader find something. Nothing deeper.
 - **A `## Try it` section is welcome only where the outline gives this chapter one.**
 - **End when the explanation is done.** No summary of what was just said, no call to action.
@@ -79,6 +80,21 @@ After every paragraph, list, table and fenced block, put one line saying what it
 - **A sentence:** past about 35 words, it is probably two.
 
 A paragraph tag, where the book carries them, follows `chapter-prose.md § Paragraph tags`.
+
+## In short
+
+A reader new to the subject meets the opening example before anything else in the chapter, and without a summary they are left guessing what the example is for. `## In short` tells them first. It follows `guide.md § In short`, narrowed to this chapter alone:
+
+- **One paragraph, and this chapter only.** No carried-in line, and nothing about what earlier chapters said. The rule against opening on a recap holds here too.
+- **The first sentence says what the chapter covers and where it sits in the book**, in words the reader already has.
+- **The rest says what the chapter settles.** A term this chapter defines may appear, with a short definition in the same clause.
+- **About 120 words or five sentences at most.** `check-book.sh` reports a summary over 120 words.
+- **Never reuse a sentence from the chapter.** `check-book.sh` reports any run of eight or more words the summary shares with the chapter below it.
+- **It takes no mark**, since it rests on the finished chapter rather than on a source, and its words count toward the read time.
+
+This chapter's agent does not write it. `/createbook` adds it to every chapter once the chapters are finished (`SKILL.md` § 6), because a summary written before the chapter becomes a plan the chapter drifts from.
+
+`check-book.sh` fails a chapter of a book declaring `overview` that has no `## In short`, that puts anything between the H1 and the section, that leaves the section empty, or that opens it with a carried-in line.
 
 ## Voice
 
@@ -107,7 +123,7 @@ Read the chapter once as the reader, top to bottom, and fix anything you would s
 - Every outside fact is linked where the reader meets it, and every URL in the chapter appears in the ledger, character for character.
 - Every term the outline gave this chapter is defined at first use, and no term an earlier chapter defined is defined again.
 - Every concept the outline marks as taught is taught, and every name the chapter uses is taught or pointed at.
-- The opening is the move the outline assigned.
+- The opening is the move the outline assigned, and it starts the argument rather than restating what a summary would say.
 - No em dash anywhere.
 
 Write anything you found wrong, missing or contradictory in the outline or the context to your findings file. Nothing to report means no file.

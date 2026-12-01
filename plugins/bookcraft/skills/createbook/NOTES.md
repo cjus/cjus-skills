@@ -1706,3 +1706,52 @@ it, each for its own reason, and none of them was broken: the word fell between 
   the chapter that defines it, and the row and the glossary entry follow.
 - **No script.** Which everyday words a subject narrows is a judgement about the subject and the
   reader. A word list would be wrong for every book but the one it came from.
+
+## The chapter summary, 2026-11-30
+
+A reader new to a subject met each primer chapter's opening example before learning what the
+chapter was for. The primer profile forbade telling them: `primer.md` said "Never open by
+promising what the reader will learn", and `check-book.sh` refused a primer that declared
+`overview`. The guide profile already had the answer, a required `## In short` before the prose,
+and narration had it as an opt-in.
+
+**The trial.**
+
+| Measure | Found |
+|---|---|
+| The book | A five-chapter primer for a newcomer, with a 45-minute reading budget |
+| Openings | A scene, a refusal on screen, a verdict on screen, a question, and a wrong assumption. None said what its chapter covers |
+| Chapter 3 | Opened on a section headed "A verdict before anyone has asked" and a screen's verdict on a file: a percentage, a status in capitals, four counts and the definition of a pass rate. The title named the chapter's scope in two terms the chapter had yet to define |
+| First reader | "Every chapter opens on a scene ... by chapter 3 the pattern is visible." Chapter 3's opening used three terms before the chapter explained them |
+| Found by | A human reader after binding: the reader was left guessing what the chapter would be about |
+| Cost | At most about 600 words across five chapters, about 3.5 minutes at 175 words a minute, in a book that already used 44 of its 45 minutes |
+
+**Why the rule against it existed, and why it did not reach this.** § The primer profile,
+2026-11-18 records why the outline assigns openings: seven of eight trial chapters opened by
+recapping earlier ones. That is a finding against a summary of *earlier* chapters. It records
+nothing against a summary of the chapter itself, and the ban on "promising what the reader will
+learn" swept both up together. The recap ban stays.
+
+**Decisions.**
+
+- **Every new book, under every profile, opens each chapter on `## In short`.** Required under
+  `guide` as before; written by default for a new primer and a new narration book, by `/createbook`
+  setting `"overview": true`. A book that declares nothing passes as it did, so no existing book
+  is re-graded.
+- **A primer's summary covers this chapter only.** One paragraph, directly under the H1, with no
+  carried-in line. The guide's summary rules hold otherwise: the first sentence says what the
+  chapter covers and where it sits, the rest what it settles, about 120 words, no sentence reused
+  from the chapter. The assigned opening follows it and never repeats it.
+- **The checker ends a primer's summary at its paragraph's end.** The handbook profiles find the
+  end at the first tag or mark, falling back to the next H2. A primer may open on a fenced block
+  of output, where that search lands inside the block at its first blank line, and may open on a
+  section heading, where the fallback is exact rather than a fallback. One paragraph makes the end
+  exact.
+- **The summaries count toward the read time.** The checker's `read time` line had left the
+  overview figure out, although `SKILL.md § The read-time estimate` already said it counted.
+  Sizing a primer now allows about 120 words a chapter for them.
+- **`/updatebook` can add them to an existing book**, in one run, setting `overview` in
+  `book.json`. It is the one key the skill writes, and the byline stays put.
+- **The reader test asks for the gap by name.** Stumbles now include a chapter that began without
+  saying what it was for, since the first reader saw the pattern of openings and did not call it a
+  problem.
