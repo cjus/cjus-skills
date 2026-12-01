@@ -4,7 +4,7 @@ Under the handbook profiles the test is optional, and a book with no `reading_bu
 
 ## The reader
 
-A fresh agent reads the finished chapters as the book's reader, the persona the outline names, with what that persona knows and nothing more. **It is given the chapter files and nothing else**: no outline, no rule files, no research, no sources, no earlier reader's notes, and no web search. A term the book has not explained counts as unknown to it, even where the agent happens to know it, because the real reader does not.
+A fresh agent reads the finished chapters as the book's reader, the persona the outline names, with what that persona knows and nothing more. **It is given the chapter files and nothing else**: no outline, no rule files, no research, no sources, no earlier reader's notes, and no web search. A term the book has not explained counts as unknown to it, even where the agent happens to know it, because the real reader does not. **That is hardest to hold for an everyday word the subject uses in a narrower sense**, which the agent knows in the subject's sense and the real reader knows only loosely, so the prompt asks for those words by name (items 3 and 4).
 
 **The reader is never the agent that wrote or revised a chapter**, and never this session. A writer cannot feel a missing step, because they hold the step.
 
@@ -13,15 +13,16 @@ A fresh agent reads the finished chapters as the book's reader, the persona the 
 1. The persona, from the outline's top line: who the reader is, what they already know, and their reading budget for the book.
 2. The chapter files in reading order, by path, with the instruction to read them once, start to finish, and to ignore the `<!-- src: ... -->` lines, which a reader never sees.
 3. What to note per chapter, as it reads:
-   - **Stumbles:** a term used before it was explained, a step it could not follow, a sentence it had to read twice. The words quoted, and what was missing.
+   - **Stumbles:** a term used before it was explained, an everyday word the book uses in a narrower sense without saying so, a step it could not follow, a sentence it had to read twice. The words quoted, and what was missing. A term met only in passing, inside a sentence about something else, counts as unexplained.
    - **Unanswered questions:** something the chapter made it want to know and then did not tell it.
    - **Repeats and contradictions:** something explained twice, two chapters that disagree, one thing with two names.
    - **Too much:** passages it could have done without, given its budget.
    - **Formulaic passages:** prose that sounds machine-written or padded, quoted, and any habit that recurs across chapters, such as the same opening move or the same closing line.
    - **What worked:** the passages that made an idea click, so a revision keeps them.
-4. The comprehension questions (below), to answer **after** reading, from memory first and then checked against the chapters. For each: could it answer from the book alone, was the answer right when checked, and if not, what the book failed to give it.
-5. A rating from 1 to 10 for how well the book got it up to speed within the budget, and two sentences on what would most raise it.
-6. The output path, `<book>/reader/reading-notes-<N>.md`, where `<N>` is the round (below), and the instruction to reply with a short summary only: the rating, the three most serious problems, how many questions it could answer, and any recurring habit, in 300 words at most.
+4. **Words it already knew**, a list for the whole book, kept as it reads: each word whose meaning in this book it took from its own knowledge rather than from the book, with the chapter and the sentence where it first appears. Say that a word belongs on the list whenever the book never said what it means, however obvious the meaning felt, and that the list is not a list of complaints: a word the reader would have known anyway still goes on it.
+5. The comprehension questions (below), to answer **after** reading, from memory first and then checked against the chapters. For each: could it answer from the book alone, was the answer right when checked, and if not, what the book failed to give it.
+6. A rating from 1 to 10 for how well the book got it up to speed within the budget, and two sentences on what would most raise it.
+7. The output path, `<book>/reader/reading-notes-<N>.md`, where `<N>` is the round (below), and the instruction to reply with a short summary only: the rating, the three most serious problems, how many questions it could answer, how many words it already knew, and any recurring habit, in 300 words at most.
 
 ### The questions
 
@@ -33,7 +34,8 @@ A question is answerable from the book when a careful reader of these chapters a
 
 **The reader's notes become a revision brief before any chapter is touched**, written to `<book>/reader/revision-brief-<N>.md`. Parallel revisers cannot agree a shared fix on their own, so the brief makes the decisions they would otherwise each make differently:
 
-- **Book-wide conventions**, one per finding that spans chapters: a unit explained once in a named chapter, a numbering scheme, a habit to stop, such as recap openings or a repeated closing line.
+- **Book-wide conventions**, one per finding that spans chapters: a unit explained once in a named chapter, a numbering scheme, a habit to stop, such as recap openings or a repeated closing line. **A convention that fixes one name for a thing also names the chapter that defines it.** The term then goes on that chapter's row, Defines under `primer` and New terms under the handbook profiles, into the term ledger, and into the glossary where the book declares one. Revisers never see the outline, so the session writing the brief makes those outline and glossary changes itself. A name fixed with no definition behind it is the same gap with fewer spellings.
+- **The words the reader already knew**, each checked against the outline's term ledger and the knowledge boundary. A word on the boundary's fluent side needs nothing. A word the ledger gives a chapter, which that chapter used without defining or defined only in passing, is a per-chapter change. So is a word the reader first met in an earlier chapter than the one the ledger gives it: either the earlier chapter stops using it, or the definition and the ledger row move to where the word first appears. A word with no row anywhere is a term the outline missed: the brief gives it a defining chapter, and the session adds its row, its place on the boundary's new side and, where the book declares a glossary, its entry, or the brief tells the revisers to stop using it.
 - **Assigned openings**, where the reader found openings that repeat.
 - **Per-chapter changes**, each traced to a finding in the notes: the stumble to fix, the question to answer, the passage to cut.
 - **What to keep**, the passages the reader said worked.

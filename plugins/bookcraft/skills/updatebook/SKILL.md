@@ -85,7 +85,7 @@ What an edit obliges you to carry is decided by which of these it is. Read the r
 | **Cuts prose** | The tail of that chapter renumbers. See § Cutting prose | Every citation of a moved tag |
 | **Changes a premise** | The chapter is rewritten, and its tags renumber | Its `premise` entry, superseded first with `search` phrases for the new value, so `check-provenance.sh` sweeps every passage built on the old one. Then every such passage, in every chapter it reaches. See § When to stop editing in place |
 | **Supplies a fact no source holds, rules on the sources or the scope, or adopts a recommendation** | As the edit it comes with | An entry in `assertions.json`: added, or superseded where it replaces one, in this run and before the prose changes (`createbook/SKILL.md § The assertions file`). A measurement re-run supersedes its `measured` entry |
-| **Adds or retires a term** | Nothing moves | The term ledger row, and `glossary.md`. See § The glossary |
+| **Adds or retires a term** | Nothing moves | The term ledger row, the knowledge boundary's new side on the outline's top line, and `glossary.md`. See § The glossary |
 | **Adds a figure** | Nothing moves: a figure line takes no tag and advances no count (`chapter-prose.md § Paragraph tags`) | `diagrams/README.md`, and the figure numbers after it in the same chapter |
 | **Places a slide** | Nothing moves: a slide line takes no tag, advances no count, and carries no figure number | Nothing in `diagrams/README.md`, which records figures and not slides. The paragraph after it, which prints beside it, where it does not explain the slide. See § Placing slides |
 | **Adds a chapter** | Appending is free; inserting rewrites every later filename and every tag inside it | See § Adding a chapter |
@@ -123,7 +123,7 @@ Whatever the change touched:
 - **The chapter's brief in `OUTLINE.md` § Chapters**, when what the chapter explains moved.
 - **The coverage ledger and the chapter's Teaches row**, when the item a chapter teaches arrived, retired or moved to another chapter. A book outlined before the ledger existed has neither, and gains none from an edit.
 - **The handoff chain, under `narration`**, when the noun a chapter opens or closes on moved. Both neighbours are affected, and the seam is checked by reading at step 5. A `guide` outline has no handoff chain.
-- **The term ledger and the anchor ledger**, when a term or an anchor arrived or retired.
+- **The term ledger and the anchor ledger**, when a term or an anchor arrived or retired. **The knowledge boundary's new side moves with the term ledger**: a term that arrives is listed there, and one that retires leaves it, the everyday words the subject uses in a narrower sense included (`createbook/SKILL.md § 2`). Every chapter agent drafts against the boundary, so one that falls behind the ledger is how a word ends up on neither side and goes undefined.
 - **`assertions.json`**, through `assertions.sh` and never by hand, when step 2 said the instruction writes an entry, or when step 3 turned a `legacy` entry `expected`. A re-run measurement supersedes its `measured` entry. An outline written before the file existed may still carry a verified-facts section, and that moves with it until a rewrite retires it.
 - **`glossary.md`**, per § The glossary.
 - **`diagrams/README.md`**, when a figure arrived, retired, or stopped being true.
