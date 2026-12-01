@@ -1,5 +1,4 @@
 # A Summary Then a Section
-
 ## In short
 
 This chapter covers a primer that opens on a section heading straight after its summary. A primer chapter may take as many sections as it needs, so the next heading is where the opening starts rather than where a missing paragraph went.

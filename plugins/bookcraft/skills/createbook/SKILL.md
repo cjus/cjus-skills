@@ -769,7 +769,7 @@ Fix by rewriting the paragraph, not by regenerating the chapter.
 
 ### 9. Report
 
-Give the folder, the profile, the chapter count, the prose and structure word counts, **the read time over the two added together** at 175 words a minute (§ The read-time estimate), against the `reading_budget` where the book declares one, and **before and after the reader test's revision** where it ran, **the reader test's outcome**: how many questions each reader answered, its rating, and anything left for the operator, how many chapters are mostly filled in, the glossary term count where there is one, how many entries `assertions.json` holds, anything the checkers flagged, and the `/makebook` command to bind it:
+Give the folder, the profile, the chapter count, the prose, structure and overview word counts, **the read time over the three added together** at 175 words a minute (§ The read-time estimate), against the `reading_budget` where the book declares one, and **before and after the reader test's revision** where it ran, **the reader test's outcome**: how many questions each reader answered, its rating, and anything left for the operator, how many chapters are mostly filled in, the glossary term count where there is one, how many entries `assertions.json` holds, anything the checkers flagged, and the `/makebook` command to bind it:
 
 ```bash
 ${CLAUDE_PLUGIN_ROOT}/scripts/bookcraft-python \

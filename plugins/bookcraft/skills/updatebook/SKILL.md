@@ -280,7 +280,7 @@ What appending obliges here, beyond that section:
 
 **An instruction to add the summaries reaches every chapter, and is done in one run.** It sets `"overview": true` in `book.json` and writes `## In short` into every chapter, in chapter order. It is the one instruction that reaches every chapter by design, and it cannot be done in halves: once the book declares `overview`, `check-book.sh` fails every chapter without the section, so a run that stops part way leaves a book that fails.
 
-**`overview` is the one key in `book.json` this skill writes, and only on this instruction.** Everything else in the file stays as `/createbook` wrote it, the byline included (`createbook/SKILL.md § 4`). Change the one line; never rewrite the file.
+**`overview` is the one key in `book.json` this skill writes, and only on this instruction.** Everything else in the file stays as `/createbook` wrote it, the byline included (`createbook/SKILL.md § 4`). Add the one key; never rewrite the file.
 
 **Write each summary as `/createbook` does at its step 6** (`createbook/SKILL.md § 6. Write the front matter and the glossary`), from the finished chapter, one chapter at a time, under the book's profile file:
 
@@ -290,7 +290,7 @@ What appending obliges here, beyond that section:
 
 An appendix takes the section only where it earns its place, as at creation.
 
-**Below the section, every chapter comes back byte-identical.** The summary takes no tag and no mark, so no tag moves and no citation breaks. Step 5's `git diff` shows each chapter gaining lines directly under its H1 or header table and nothing else, and `book.json` changing one line. A change anywhere else in a chapter is a defect of this run.
+**Below the section, every chapter comes back byte-identical.** The summary takes no tag and no mark, so no tag moves and no citation breaks. Step 5's `git diff` shows each chapter gaining lines directly under its H1 or header table and nothing else, and `book.json` gaining the one key and nothing else. A change anywhere else in a chapter is a defect of this run.
 
 **Report the read time against the budget.** The summaries count toward it (`createbook/SKILL.md § The read-time estimate`), and five of them cost about three and a half minutes. They are not prose, so the primer's rule that an edit adding prose pays with a cut does not apply. Where the book now runs past its `reading_budget`, `check-book.sh` reports it: say so in step 6 with the new figure, and leave the cut, if the operator wants one, to an instruction of its own.
 

@@ -19,3 +19,10 @@ The rule against recapping earlier chapters stays.
 - **`reader-test.md`**: Stumbles gain "a chapter that began without saying what it was for"; a revised chapter's summary is rewritten after the reviser.
 - Fixtures `primer-overview` (three valid primers: summary then paragraph, then section, then a fenced block with a blank line inside) and `primer-overview-failures` (one chapter per failure). README updated. `NOTES.md § The chapter summary, 2026-11-30` records the trial. Version 1.23.0.
 - Fixture suite (`--strict`): 34 passed, 0 failed. `scripts/check-citations.py`: 284 resolve.
+
+### 2026-11-30 19:05:00 MST
+
+- Pre-test review (`pr-review-2026-11-30-pre-test.md`): REQUEST_CHANGES, one blocking bug. A primer `## In short` on the line straight after the H1 was not recognised. The checker read what sits above the heading with a sed range, and sed never tests a range's first line against its closing pattern, so the range ran to the end of the file. Both places now use an awk that stops at the first matching heading. The `primer-overview` fixture's chapter 2 now puts the heading on line 2.
+- Also from the review: under `primer`, the over-120-words report no longer mentions a carried-in line. `createbook/SKILL.md`'s step 9 report adds the overview figure to the read time. `/updatebook` describes the `book.json` change as one added key rather than one changed line.
+- Not changed: with provenance off, a second paragraph in a primer summary passes silently. Every primer keeps `provenance` (`SKILL.md § Under the primer profile`), and with provenance on, that paragraph fails as an unmarked unit.
+- Fixture suite (`--strict`): 34 passed, 0 failed.

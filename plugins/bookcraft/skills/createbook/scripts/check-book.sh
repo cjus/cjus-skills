@@ -469,7 +469,11 @@ for i in "${!chapters[@]}"; do
   if printf '%s\n' "$body" | grep -qE "^[[:space:]]*${ovw_heading}[[:space:]]*\$"; then
     ovw_seen=1
     ovw_first_h2=$(printf '%s\n' "$body" | grep -E '^[[:space:]]*## ' | head -n 1 | sed -E 's/[[:space:]]+$//;s/^[[:space:]]+//')
-    ovw_before=$(printf '%s\n' "$body" | sed -n "1,/^[[:space:]]*${ovw_heading}[[:space:]]*\$/p" | sed '$d' | grep -vE '^[[:space:]]*$' | tail -n 1)
+    # Everything above the heading, read with awk rather than a sed range: sed
+    # never tests a range's first line against its closing pattern, so a heading
+    # on the line right after the H1, which a primer allows, ran the range to
+    # the end of the file and read the chapter's last line as what came before.
+    ovw_before=$(printf '%s\n' "$body" | awk -v h="$ovw_heading" '{ t = $0; sub(/^[[:space:]]+/, "", t); sub(/[[:space:]]+$/, "", t) } t == h { exit } { print }' | grep -vE '^[[:space:]]*$' | tail -n 1)
     if [ "$ovw_first_h2" = "$ovw_heading" ]; then
       if [ "$profile" = primer ]; then
         [ -z "$ovw_before" ] && ovw_present=1
@@ -912,7 +916,11 @@ for i in "${!chapters[@]}"; do
     ')
     ovw_n=$(printf '%s' "$ovw_summary" | wc -w | tr -d ' ')
     if [ "$ovw_n" -gt "$ovw_words_max" ]; then
-      report "$base: \"$ovw_heading\" runs $ovw_n words past its carried-in line; the summary stops near $ovw_words_max"
+      if [ "$profile" = primer ]; then
+        report "$base: \"$ovw_heading\" runs $ovw_n words; the summary stops near $ovw_words_max"
+      else
+        report "$base: \"$ovw_heading\" runs $ovw_n words past its carried-in line; the summary stops near $ovw_words_max"
+      fi
     fi
     shared=$( { printf '%s\n' "$unit_report" | awk '$1 == "TEXT" { $1 = ""; $2 = ""; print "B " $0 }'; printf 'S %s\n' "$ovw_summary"; } | awk -v run="$ovw_shared_run" '
       function toks(s, arr,   n) {
@@ -1110,7 +1118,7 @@ for i in "${!chapters[@]}"; do
     # the heading sits directly under the H1 with nothing between.
     if [ "$profile" = primer ]; then
       if [ -n "$ovw_before" ]; then
-        ovw_before_text=$(printf '%s\n' "$body" | sed -n "1,/^[[:space:]]*${ovw_heading}[[:space:]]*\$/p" | sed '$d' | grep -vE '^[[:space:]]*($|<!--)' | tail -n 1)
+        ovw_before_text=$(printf '%s\n' "$body" | awk -v h="$ovw_heading" '{ t = $0; sub(/^[[:space:]]+/, "", t); sub(/[[:space:]]+$/, "", t) } t == h { exit } { print }' | grep -vE '^[[:space:]]*($|<!--)' | tail -n 1)
         problem "$base: \"$ovw_heading\" must sit directly under the H1; found before it: $(printf '%s' "${ovw_before_text:-$ovw_before}" | cut -c1-48)"
       fi
     elif ! printf '%s' "$ovw_before" | grep -qE '^[[:space:]]*\|'; then
