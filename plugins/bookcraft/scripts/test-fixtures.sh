@@ -92,6 +92,8 @@ createbook/research|check-book|0|profile: primer~structure is sound~budget: none
 createbook/research|check-provenance|1|3 failure(s)~the mark cites web 9, which research/ledger.json does not have~links https://elsewhere.example.com/keys, which is not in research/ledger.json~a mark cites web 2, and the chapter never links its URL~web 4~!research-fixture-01
 createbook/primer-bad-budget|check-book|2|"reading_budget" must be a whole number of minutes from 1 to 9999, not: ninety
 createbook/primer-failures|check-book|1|profile: primer~body carries an H4 or deeper~first is a fenced block at line 2~"## Sources and further reading" carries no items
+createbook/primer-overview|check-book|0|profile: primer~overview: 118 (required)~read time: about 2 minutes~structure is sound~!In short
+createbook/primer-overview-failures|check-book|1|overview-failures-01-no-summary.md: book.json declares overview but the chapter has no "## In short" section~"## In short" must sit directly under the H1; found before it: A scene comes~"## In short" opens with a carried-in line; a primer summary covers this chapter only~overview-failures-04-an-empty-section.md: "## In short" carries no summary~!overview-failures-03-a-carried-in-line.md: 1 units
 createbook/provenance|check-provenance|1|7 failure(s)~REVIEW provenance-fixture-02~handbook carries no heading matching § 1~"nothing in the handbook is set apart by a blank line"~quotations checked 4~!FAIL  provenance-fixture-01~!REVIEW provenance-fixture-01~assertions NOT CHECKED: this book has no assertions.json
 ROWS
 )

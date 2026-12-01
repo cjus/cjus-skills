@@ -88,6 +88,7 @@ What an edit obliges you to carry is decided by which of these it is. Read the r
 | **Adds or retires a term** | Nothing moves | The term ledger row, the knowledge boundary's new side on the outline's top line, and `glossary.md`. See § The glossary |
 | **Adds a figure** | Nothing moves: a figure line takes no tag and advances no count (`chapter-prose.md § Paragraph tags`) | `diagrams/README.md`, and the figure numbers after it in the same chapter |
 | **Places a slide** | Nothing moves: a slide line takes no tag, advances no count, and carries no figure number | Nothing in `diagrams/README.md`, which records figures and not slides. The paragraph after it, which prints beside it, where it does not explain the slide. See § Placing slides |
+| **Adds the chapter summaries** | Nothing moves: `## In short` takes no tag and advances no count (`chapter-prose.md § Paragraph tags`) | `"overview": true` in `book.json`, and the section in every chapter, in one run. See § Adding the chapter summaries |
 | **Adds a chapter** | Appending is free; inserting rewrites every later filename and every tag inside it | See § Adding a chapter |
 | **Removes a chapter** | Breaks every citation into it, and renumbers everything after it | Stop and confirm with the operator first |
 
@@ -127,7 +128,7 @@ Whatever the change touched:
 - **`assertions.json`**, through `assertions.sh` and never by hand, when step 2 said the instruction writes an entry, or when step 3 turned a `legacy` entry `expected`. A re-run measurement supersedes its `measured` entry. An outline written before the file existed may still carry a verified-facts section, and that moves with it until a rewrite retires it.
 - **`glossary.md`**, per § The glossary.
 - **`diagrams/README.md`**, when a figure arrived, retired, or stopped being true.
-- **The chapter header's rows**, four under `narration`, three under `guide` and none under `primer`, which has no header, when the edit changed what the chapter covers, what it asks the reader to do, which sources it rests on, or what it fills in. Under `guide`, what the chapter covers lives in the first sentence of `## In short`, so that moves instead. The Draws-on row has to name every source the chapter's marks now name, and nothing they do not.
+- **The chapter header's rows**, four under `narration`, three under `guide` and none under `primer`, which has no header, when the edit changed what the chapter covers, what it asks the reader to do, which sources it rests on, or what it fills in. Under `guide`, and under a primer declaring `overview`, what the chapter covers lives in the first sentence of `## In short`, so that moves instead. Wherever the book declares `overview`, an edit that changed what the chapter settles moves its `## In short` with it. The Draws-on row has to name every source the chapter's marks now name, and nothing they do not.
 - **The chapter's `## Suggested reading` list**, `## Sources and further reading` under `primer`, when the edit closed a gap the list names or opened one it does not, or, in a primer, changed which sources the chapter draws on. An item naming something the book now teaches sends the reader out of the book for what they already own.
 - **`about-this-book.md`**, when the edit changed what the book was built from or what it fills in. It is the header's claims at book scale, and it goes stale the same way.
 - **The source ledger in `OUTLINE.md`**, when a source arrived, retired, or turned out to say something else. This is the row that decides what every later `/updatebook` run believes it can check against.
@@ -241,7 +242,7 @@ An edit is the right tool while the change is local. Past that, a rewrite costs 
 5. **Replace the file whole.** Its tags count from 1 again, and the lettered ones are gone. **Then read the agent's findings file**, `outline-findings/<chapter file stem>.md` in the book folder, where an absent file is the all-clear (`createbook/SKILL.md § 5. Draft the chapters`).
 6. **Re-check every figure the new chapter keeps against the paragraph it now follows.** It was drawn against the old prose, so a label, number or worked example in it can disagree with the new one, and a figure is checked the way prose is (`makebook/SKILL.md § Deciding where a figure helps`). Correct one that no longer matches the way a corrected fact is (§ 2's first row), or drop it with the reason. Then bring its `diagrams/README.md` row into line: the sentence saying why the figure is there has to be true of the new paragraph. Record a figure the rewrite dropped in the README as passed over, with its reason, the way the figure pass records one. **In a book declaring `"figures": "rich"`, a text diagram in the new draft is not a figure yet.** Leave it as the chapter agent drew it, and name it in the report as due for `/makebook`'s figure pass, which redraws it as SVG (`makebook/SKILL.md § Deciding where a figure helps`).
 7. **Repoint every citation into the chapter**, inside the book folder and outside it, by finding where the cited sentence now lives. A citation whose content is gone is reworded or removed. `check-references.sh`'s check 4 names each citation whose paragraph changed, so run it before committing, for the reason § Cutting prose gives.
-8. **Redo the chapter's header, `## In short` and concept list**, or under `primer` its `## Sources and further reading` alone, since a primer has neither of the other two, and the glossary entries it owns (§ The glossary).
+8. **Redo the chapter's header, `## In short` and concept list**, or under `primer` its `## In short`, where the book declares `overview`, and its `## Sources and further reading`, since a primer has no header, and the glossary entries it owns (§ The glossary).
 9. **Compare what the chapter places before and after**, while the rewrite is still uncommitted, so that `HEAD` is the old chapter:
 
    ```bash
@@ -274,6 +275,24 @@ What appending obliges here, beyond that section:
 - **The outline gains a row in every ledger**: the chapters section, the term ledger, the anchor ledger, and under `narration` the handoff chain. An anchor another chapter already spent is not available to the new one.
 - **The glossary gains the new chapter's terms**, per § The glossary.
 - Write the chapter with `/createbook`'s step 5 prompt, carrying this chapter's number so its tags are right.
+
+## Adding the chapter summaries
+
+**An instruction to add the summaries reaches every chapter, and is done in one run.** It sets `"overview": true` in `book.json` and writes `## In short` into every chapter, in chapter order. It is the one instruction that reaches every chapter by design, and it cannot be done in halves: once the book declares `overview`, `check-book.sh` fails every chapter without the section, so a run that stops part way leaves a book that fails.
+
+**`overview` is the one key in `book.json` this skill writes, and only on this instruction.** Everything else in the file stays as `/createbook` wrote it, the byline included (`createbook/SKILL.md § 4`). Add the one key; never rewrite the file.
+
+**Write each summary as `/createbook` does at its step 6** (`createbook/SKILL.md § 6. Write the front matter and the glossary`), from the finished chapter, one chapter at a time, under the book's profile file:
+
+- **`primer`**: one paragraph directly under the H1, covering this chapter only, with no carried-in line (`primer.md § In short`). The opening that follows stays as it is. Where it now repeats the summary, the summary is what changes.
+- **`narration`**: the carried-in line and the walk, directly under the header table (`chapter-prose.md § In short`, `narration.md § In short`). The carried-in terms come from the glossary, or from the chapter's own gloss sentence where the book has none.
+- **`guide`**: the section is already required, so a guide book has it. Nothing to do.
+
+An appendix takes the section only where it earns its place, as at creation.
+
+**Below the section, every chapter comes back byte-identical.** The summary takes no tag and no mark, so no tag moves and no citation breaks. Step 5's `git diff` shows each chapter gaining lines directly under its H1 or header table and nothing else, and `book.json` gaining the one key and nothing else. A change anywhere else in a chapter is a defect of this run.
+
+**Report the read time against the budget.** The summaries count toward it (`createbook/SKILL.md § The read-time estimate`), and five of them cost about three and a half minutes. They are not prose, so the primer's rule that an edit adding prose pays with a cut does not apply. Where the book now runs past its `reading_budget`, `check-book.sh` reports it: say so in step 6 with the new figure, and leave the cut, if the operator wants one, to an instruction of its own.
 
 ## The glossary
 

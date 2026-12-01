@@ -292,14 +292,10 @@ esac
 if [ "$profile" = primer ]; then
   sugg_heading="## Sources and further reading"
   para_max=100
-  # A primer chapter has no "## In short" (../reference/primer.md), so a primer
-  # declaring the section is two declarations that contradict each other, the
-  # same refusal a guide declaring it off gets below.
-  if [ "$declared_ovw" = true ]; then
-    echo "error: book.json sets \"profile\": \"primer\" and \"overview\": true;" >&2
-    echo "       a primer chapter carries no \"## In short\" section." >&2
-    exit 2
-  fi
+  # A primer may declare "## In short", and every new one does
+  # (../reference/primer.md § Shape and length). It is opt-in here rather than
+  # required, as under narration, so a primer written before the section
+  # existed still passes untouched.
 fi
 # Under the guide profile the overview section is required rather than opt-in
 # (../reference/guide.md § In short). It is the chapter's only summary, so a
@@ -460,6 +456,12 @@ for i in "${!chapters[@]}"; do
   # in it was reported as missing its tag. The book model now always reads the
   # declaration, and the test stays structural, so a book is swept the same
   # whether or not it remembered to declare the section.
+  #
+  # A primer chapter has no header table (../reference/primer.md § Shape and
+  # length), so there the test is that nothing with content sits between the H1
+  # and the heading. A primer section heading can open a chapter, so the gap
+  # being empty is not by itself enough; the heading's two words are what make
+  # it the section, the same as under the other profiles.
   ovw_seen=0
   ovw_present=0
   ovw_start=0
@@ -467,12 +469,36 @@ for i in "${!chapters[@]}"; do
   if printf '%s\n' "$body" | grep -qE "^[[:space:]]*${ovw_heading}[[:space:]]*\$"; then
     ovw_seen=1
     ovw_first_h2=$(printf '%s\n' "$body" | grep -E '^[[:space:]]*## ' | head -n 1 | sed -E 's/[[:space:]]+$//;s/^[[:space:]]+//')
-    ovw_before=$(printf '%s\n' "$body" | sed -n "1,/^[[:space:]]*${ovw_heading}[[:space:]]*\$/p" | sed '$d' | grep -vE '^[[:space:]]*$' | tail -n 1)
-    if [ "$ovw_first_h2" = "$ovw_heading" ] && printf '%s' "$ovw_before" | grep -qE '^[[:space:]]*\|'; then
-      ovw_present=1
+    # Everything above the heading, read with awk rather than a sed range: sed
+    # never tests a range's first line against its closing pattern, so a heading
+    # on the line right after the H1, which a primer allows, ran the range to
+    # the end of the file and read the chapter's last line as what came before.
+    ovw_before=$(printf '%s\n' "$body" | awk -v h="$ovw_heading" '{ t = $0; sub(/^[[:space:]]+/, "", t); sub(/[[:space:]]+$/, "", t) } t == h { exit } { print }' | grep -vE '^[[:space:]]*$' | tail -n 1)
+    if [ "$ovw_first_h2" = "$ovw_heading" ]; then
+      if [ "$profile" = primer ]; then
+        [ -z "$ovw_before" ] && ovw_present=1
+      elif printf '%s' "$ovw_before" | grep -qE '^[[:space:]]*\|'; then
+        ovw_present=1
+      fi
     fi
   fi
-  if [ "$ovw_present" -eq 1 ]; then
+  # Under the primer profile the section is one paragraph and nothing else
+  # (../reference/primer.md § In short), so its end is exact: the blank line
+  # after that paragraph, or a heading or mark that arrives first. The search
+  # for a tag or a mark below would land inside a fenced block when a primer
+  # opens on a screen of output with a blank line in it, and a primer may open on a
+  # section heading, so ending at the next H2 is not the fallback there that it
+  # is under the handbook profiles.
+  if [ "$ovw_present" -eq 1 ] && [ "$profile" = primer ]; then
+    ovw_start=$(printf '%s\n' "$body" | grep -nE "^[[:space:]]*${ovw_heading}[[:space:]]*\$" | head -n 1 | cut -d: -f1)
+    ovw_end=$(printf '%s\n' "$body" | awk -v start="$ovw_start" '
+      NR <= start { next }
+      /^[[:space:]]*(#|<!--|```)/ { print NR; found = 1; exit }
+      /^[[:space:]]*$/ { if (seen) { print NR; found = 1; exit } next }
+      { seen = 1 }
+      END { if (!found) print 0 }
+    ')
+  elif [ "$ovw_present" -eq 1 ]; then
     ovw_start=$(printf '%s\n' "$body" | grep -nE "^[[:space:]]*${ovw_heading}[[:space:]]*\$" | head -n 1 | cut -d: -f1)
     ovw_end=$(printf '%s\n' "$body" | awk -v start="$ovw_start" '
       NR <= start { next }
@@ -874,8 +900,10 @@ for i in "${!chapters[@]}"; do
   # The guide summary: its length, and any run it shares with the chapter
   # below it (../reference/guide.md § In short). The carried-in line is left
   # out of both, because its words come from the glossary rather than from
-  # this chapter. Guide only, because only the guide profile states either rule.
-  if [ "$profile" = guide ] && [ "$ovw_present" -eq 1 ]; then
+  # this chapter. Guide and primer, because only those two profiles state
+  # either rule; a primer's summary has no carried-in line, and the carried-in
+  # check below fails one that has.
+  if { [ "$profile" = guide ] || [ "$profile" = primer ]; } && [ "$ovw_present" -eq 1 ]; then
     ovw_summary=$(printf '%s\n' "$body" | awk -v start="$ovw_start" -v stop="$ovw_end" -v pfx="$ovw_carried_loose" '
       NR <= start { next }
       stop > 0 && NR >= stop { exit }
@@ -888,7 +916,11 @@ for i in "${!chapters[@]}"; do
     ')
     ovw_n=$(printf '%s' "$ovw_summary" | wc -w | tr -d ' ')
     if [ "$ovw_n" -gt "$ovw_words_max" ]; then
-      report "$base: \"$ovw_heading\" runs $ovw_n words past its carried-in line; the summary stops near $ovw_words_max"
+      if [ "$profile" = primer ]; then
+        report "$base: \"$ovw_heading\" runs $ovw_n words; the summary stops near $ovw_words_max"
+      else
+        report "$base: \"$ovw_heading\" runs $ovw_n words past its carried-in line; the summary stops near $ovw_words_max"
+      fi
     fi
     shared=$( { printf '%s\n' "$unit_report" | awk '$1 == "TEXT" { $1 = ""; $2 = ""; print "B " $0 }'; printf 'S %s\n' "$ovw_summary"; } | awk -v run="$ovw_shared_run" '
       function toks(s, arr,   n) {
@@ -1082,8 +1114,14 @@ for i in "${!chapters[@]}"; do
     fi
     # The last thing with content before the heading must be a table row, which
     # is the chapter header and nothing else: the header is the only table that
-    # may sit that high in a chapter.
-    if ! printf '%s' "$ovw_before" | grep -qE '^[[:space:]]*\|'; then
+    # may sit that high in a chapter. A primer chapter has no header, so there
+    # the heading sits directly under the H1 with nothing between.
+    if [ "$profile" = primer ]; then
+      if [ -n "$ovw_before" ]; then
+        ovw_before_text=$(printf '%s\n' "$body" | awk -v h="$ovw_heading" '{ t = $0; sub(/^[[:space:]]+/, "", t); sub(/[[:space:]]+$/, "", t) } t == h { exit } { print }' | grep -vE '^[[:space:]]*($|<!--)' | tail -n 1)
+        problem "$base: \"$ovw_heading\" must sit directly under the H1; found before it: $(printf '%s' "${ovw_before_text:-$ovw_before}" | cut -c1-48)"
+      fi
+    elif ! printf '%s' "$ovw_before" | grep -qE '^[[:space:]]*\|'; then
       if [ -z "$ovw_before" ]; then
         problem "$base: \"$ovw_heading\" has no chapter header table before it"
       else
@@ -1111,6 +1149,16 @@ for i in "${!chapters[@]}"; do
       NF == 0 { if (seen) exit; next }
       { seen = 1; printf "%s ", $0 }
     ')
+    # A primer summary covers this chapter only (../reference/primer.md
+    # § In short): no carried-in line, and never an empty section. Its one
+    # paragraph is the summary, so a carried-in line there is the whole of it.
+    if [ "$profile" = primer ]; then
+      case "$carried_line" in
+        "") problem "$base: \"$ovw_heading\" carries no summary" ;;
+        "$ovw_carried_loose"*) problem "$base: \"$ovw_heading\" opens with a carried-in line; a primer summary covers this chapter only" ;;
+      esac
+      carried_line=""
+    fi
     case "$carried_line" in
       "$ovw_carried_prefix"*)
         # Count the bolded terms rather than the (ch. N) references: an entry
@@ -1557,8 +1605,10 @@ echo "profile: $profile    chapters: ${#chapters[@]}    content-checked: $checke
 # that only adds is how a book outgrows the time its reader has, and in the
 # trial that took a 90-minute primer to about 99 minutes with no single edit
 # looking like padding. A report, never a failure, like every figure here.
+# The "## In short" sections count too: they are on the page and the reader
+# reads them, and every chapter of a new book carries one.
 if [ "$profile" = primer ] || [ -n "$declared_budget" ]; then
-  read_min=$(((total_words + total_struct + 87) / 175))
+  read_min=$(((total_words + total_struct + total_ovw + 87) / 175))
   if [ -n "$declared_budget" ]; then
     echo "read time: about $read_min minutes at 175 words a minute    budget: $declared_budget minutes"
     if [ "$read_min" -gt "$declared_budget" ]; then

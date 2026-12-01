@@ -13,7 +13,7 @@ A fresh agent reads the finished chapters as the book's reader, the persona the 
 1. The persona, from the outline's top line: who the reader is, what they already know, and their reading budget for the book.
 2. The chapter files in reading order, by path, with the instruction to read them once, start to finish, and to ignore the `<!-- src: ... -->` lines, which a reader never sees.
 3. What to note per chapter, as it reads:
-   - **Stumbles:** a term used before it was explained, an everyday word the book uses in a narrower sense without saying so, a step it could not follow, a sentence it had to read twice. The words quoted, and what was missing. A term met only in passing, inside a sentence about something else, counts as unexplained.
+   - **Stumbles:** a term used before it was explained, an everyday word the book uses in a narrower sense without saying so, a step it could not follow, a sentence it had to read twice, a chapter that began without saying what it was for. The words quoted, and what was missing. A term met only in passing, inside a sentence about something else, counts as unexplained.
    - **Unanswered questions:** something the chapter made it want to know and then did not tell it.
    - **Repeats and contradictions:** something explained twice, two chapters that disagree, one thing with two names.
    - **Too much:** passages it could have done without, given its budget.
@@ -48,6 +48,7 @@ Where a finding conflicts with the outline's selection, such as a reader wanting
 - **Group revisers by dependency.** Chapters that rely on each other, one teaching what the next uses, are revised by one agent. Others can run in parallel.
 - **A reviser gets the brief, the notes, its chapters, the rule file for the profile, the context, and the research ledger**, and the same sourcing rules a first draft meets. A fact a revision adds is from the context, a verified ledger entry, or left out.
 - **A fix adds nothing net.** An explanation that goes in is paid for with a cut in the same chapter, chosen from what the reader marked as too much. Revision that only adds is how a book outgrows its budget: in the trial, every chapter grew to within 20 words of its ceiling and the book went from about 70 to about 99 minutes against a 90-minute budget.
+- **A chapter's `## In short` follows its chapter.** Where a revision changes what the chapter covers or settles, the session rewrites the summary from the revised chapter once the reviser is done, as `SKILL.md § 6` writes it, and the summary's words count toward the budget like any others.
 - **Revisers write findings to `<book>/outline-findings/`** as drafting agents do, never into the reply.
 
 Then run the checks of step 7 again, and `check-book.sh`'s read-time line.

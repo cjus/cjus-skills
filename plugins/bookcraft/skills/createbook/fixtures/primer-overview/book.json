@@ -1,0 +1,13 @@
+{
+  "subtitle": "Three primer chapters, each opening on its In short",
+  "byline": "The bookcraft fixtures",
+  "profile": "primer",
+  "description": [
+    "A fixture for check-book.sh. Each chapter is a valid primer chapter carrying `## In short` directly under its H1, a one-paragraph summary with no carried-in line and no mark. Chapter 1 opens on a paragraph after the summary, chapter 2 on a section heading and puts its `## In short` on the line straight after the H1 with no blank line, and chapter 3 on a fenced block of output with a blank line inside it.",
+    "The summaries count toward the read time, and the book declares no budget, so nothing is reported against it."
+  ],
+  "tags": false,
+  "provenance": true,
+  "suggested_reading": true,
+  "overview": true
+}
