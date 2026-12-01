@@ -12,12 +12,12 @@ refresh status only; newly discovered work goes under `## Deferred`, never as ne
 ## Plan
 
 - [x] Phase 1: Move the "In short" end-finding into `scripts/book_model.py` (end of its one paragraph under `primer`; first paragraph tag or provenance mark under `guide` and `narration`), and have `check-book.sh` use it.
-- [ ] Phase 2: In `build-book.py`, find the section's end before provenance marks are stripped, and render it as a distinct block in the PDF and the EPUB, including the reading edition.
-- [ ] Phase 3: Fixtures for `guide`, `narration` and `primer`, each with a chapter whose opening has no heading, plus a chapter that opens on a heading; assert the binder's boundary matches `check-book.sh`'s.
+- [x] Phase 2: In `build-book.py`, find the section's end before provenance marks are stripped, and render it as a distinct block in the PDF and the EPUB, including the reading edition.
+- [x] Phase 3: Fixtures for `guide`, `narration` and `primer`, each with a chapter whose opening has no heading, plus a chapter that opens on a heading; assert the binder's boundary matches `check-book.sh`'s.
 
 ## Open Questions
 
-- What styling sets the block apart (rule, box, background, spacing) so it holds in both the PDF and EPUB readers?
+- ~~What styling sets the block apart (rule, box, background, spacing) so it holds in both the PDF and EPUB readers?~~ Resolved 2026-12-01 by the operator: rules above and below plus spacing, in the text colour, no tint (a tint is lost in EPUB night mode, and a left bar or box would read as a block quote or a guide callout).
 
 ## About Ticket
 

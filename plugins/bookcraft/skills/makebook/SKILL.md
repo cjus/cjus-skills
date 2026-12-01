@@ -487,6 +487,14 @@ That still writes two files, a PDF and an EPUB, so § Every run writes both form
 
 **Display names replace path-like source keys in the header, in both editions.** `book.json` may give a source a `display` name beside its path (`createbook/SKILL.md § 4`). Where it does and the key looks like a repo path, the chapter header shows that name wherever its `Draws on` or `Fills in` row named the key, keeping any article the row already put in front of it, and the reading edition's endnotes are built from the header after the swap, so they show it too. `` `CLAUDE.md § Teaching Calendar` `` prints as "the course calendar § Teaching Calendar". The markdown keeps the key, which is what `check-provenance.sh` opens. A key that already reads as a name, such as `syllabus`, is never swapped. A path-like key with no display name prints as written, and `check-book.sh` reports it in the header before the bind.
 
+## The chapter summary
+
+A chapter that opens on `## In short` (`createbook/reference/chapter-prose.md § In short`) binds that section as a block of its own, ruled off above and below, in both formats and both editions. Without the block, a chapter whose opening paragraph has no heading of its own, which is every `guide` and `narration` chapter and many a `primer` one, printed that paragraph straight after the summary, under the same heading, as if it were the summary's second paragraph.
+
+**The block ends where `check-book.sh` ends the section,** because both read the end from the book model (`scripts/book_model.py`): under `primer`, after the section's one paragraph; under `guide` and `narration`, at the first paragraph tag, or else at the first paragraph a provenance mark follows. The end is found before the marks are stripped, so the reading edition shows the same boundary with the tags taken off. A handbook book with neither tags nor marks has no exact end, and its block runs on to the first part heading and so takes in the opening paragraph; `check-book.sh` reports such chapters, and declaring `"tags"` fixes it.
+
+**Existing books need only a rebind.** No chapter changes. Where the section runs on into something the block cannot hold, such as a fenced block, the bind warns, names the file and binds the section as plain paragraphs.
+
 ## Callouts
 
 A chapter written under `/createbook`'s **guide** profile may carry four labelled block quotes, and this binder renders each as a boxed aside with its label as the box title, in both formats:

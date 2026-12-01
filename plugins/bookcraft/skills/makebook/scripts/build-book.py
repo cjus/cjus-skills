@@ -63,6 +63,7 @@ from string import Template
 try:
     from ebooklib import epub
     from markdown_it import MarkdownIt
+    from markdown_it.token import Token
     from mdit_py_plugins.tasklists import tasklists_plugin
     from playwright.sync_api import sync_playwright
     from pypdf import PdfWriter
@@ -494,6 +495,18 @@ li.task-list-item input[type=checkbox] { margin-right: 0.4em; }
 .chapter .callout-body { margin: 0; text-indent: 0; }
 .chapter .callout-warning { border-left-color: #8a4b2a; }
 .chapter .callout-decide { border-left-color: #2f5d7c; }
+/* The chapter's "In short" summary, ruled off above and below so the opening
+   paragraph that follows it cannot read as its continuation (#145). Rules
+   rather than a box or a left bar, which the callouts and block quotes already
+   wear, and in the text colour, so it is the same mark in the EPUB. Kept whole:
+   a summary runs 120 words at most, and a rule alone at a page foot would
+   close nothing a reader can see. */
+.chapter .in-short {
+  break-inside: avoid; margin: 0.9em 0 1.3em; padding: 0.1em 0 0.55em;
+  border-top: 0.75pt solid #1a1a1a; border-bottom: 0.75pt solid #1a1a1a;
+}
+.chapter .in-short h2:not(.chapter-title) { margin-top: 0.5em; }
+.chapter .in-short p:last-child { margin-bottom: 0; }
 /* The header rows the reading edition moves down. Set smaller than the body and
    hard against the page foot: they are the operator's rows, kept for the record
    rather than for the reading. */
@@ -1006,9 +1019,15 @@ def load_chapters(src: Path, book: dict, reading: bool = False,
     for rec in book_model.chapters(book):
         path = src / rec["name"]
         try:
-            text = path.read_text(encoding="utf-8")
+            raw = path.read_bytes().decode("utf-8")
         except UnicodeDecodeError:
             sys.exit(f"error: {path} is not UTF-8")
+        # The section's ends go in before anything moves a line, since the
+        # model counts the file as written, and under the handbook profiles the
+        # first provenance mark is what ends it. Newlines are then translated as
+        # read_text translated them, which the rest of the bind expects.
+        text = mark_in_short(raw, rec.get("overview"))
+        text = text.replace("\r\n", "\n").replace("\r", "\n")
         text = PROVENANCE_RE.sub("", text)
         title = rec["title"]
         # The model has already decided whether line 1 is the title, so the body
@@ -1017,7 +1036,7 @@ def load_chapters(src: Path, book: dict, reading: bool = False,
             body_md = "\n".join(text.splitlines()[1:]).strip()
         else:
             body_md = text.strip()
-        harvest_md = body_md
+        harvest_md = IN_SHORT_LINE_RE.sub("", body_md)
         notes: list[tuple[str, str]] = []
         if displays:
             # The header only: the table above the first H2. The prose is held
@@ -1044,6 +1063,9 @@ def load_chapters(src: Path, book: dict, reading: bool = False,
         # Parsed and rendered in two steps, which is all md.render does, so
         # find_scripts can mark each script's fence before it becomes HTML.
         tokens = md.parse(body_md)
+        if not wrap_in_short(tokens):
+            print(f"warning: {path.name}: the \"In short\" section could not be "
+                  "set apart, so it binds as ordinary paragraphs", file=sys.stderr)
         scripts, script_gaps = find_scripts(tokens)
         body_html = boxify_callouts(md.renderer.render(tokens, md.options, {}))
         if notes:
@@ -1063,7 +1085,7 @@ def load_chapters(src: Path, book: dict, reading: bool = False,
             "title": title,
             "body_html": body_html,
             "plain": strip_markdown(f"{title}\n\n{harvest_md}"),
-            "fenced": fenced_lines(body_md),
+            "fenced": fenced_lines(IN_SHORT_LINE_RE.sub("", body_md)),
             "scripts": [{"name": sc["name"], "content": sc["content"]}
                         for sc in scripts],
             "script_gaps": script_gaps,
@@ -1115,6 +1137,87 @@ def boxify_callouts(body_html: str) -> str:
                 f'<p class="callout-title">{html_mod.escape(label)}</p>'
                 f'<p class="callout-body">{rest}</p></aside>')
     return CALLOUT_RE.sub(one, body_html)
+
+
+# The chapter's "## In short" summary, set apart on the page as a block of its
+# own (#145). Rendered as an ordinary H2 and ordinary paragraphs, it had no end
+# a reader could see, and the chapter's opening paragraph, which under guide and
+# narration has no heading of its own, printed as the summary's second
+# paragraph. The markdown was never wrong, so no checker could catch it.
+#
+# The block ends exactly where check-book.sh ends the section, because both ask
+# the book model (scripts/book_model.py:overview_span). Its two ends arrive as
+# file line numbers, so they are marked in the text before anything moves a
+# line: a placeholder paragraph at each end, swapped for the block's tags once
+# markdown-it has parsed the chapter. The swap works on tokens rather than on
+# HTML because only a token says whether a paragraph sits at the top level, and
+# a block opened inside a list or a block quote would not nest.
+IN_SHORT_OPEN = "BOOKCRAFT-IN-SHORT-OPEN-7d41c9"
+IN_SHORT_CLOSE = "BOOKCRAFT-IN-SHORT-CLOSE-7d41c9"
+IN_SHORT_LINE_RE = re.compile(
+    rf"^(?:{IN_SHORT_OPEN}|{IN_SHORT_CLOSE})[ \t]*\n?", re.M)
+IN_SHORT_SCRUB_RE = re.compile(rf"\n(?:{IN_SHORT_OPEN}|{IN_SHORT_CLOSE})\n\n?")
+
+
+def mark_in_short(raw: str, ovw: dict | None) -> str:
+    """The chapter's text with a placeholder paragraph at each end of its
+    "## In short" section, or the text unchanged when it has none.
+
+    `ovw` is the model's record: `start` is the heading's line and `end` the
+    first line past the section, 0 when it runs to the end of the file. Both
+    count the file split on "\\n", as `raw` is. The close goes in first so the
+    open's line number still holds.
+    """
+    if not ovw:
+        return raw
+    lines = raw.split("\n")
+    if ovw["end"]:
+        lines[ovw["end"] - 1:ovw["end"] - 1] = ["", IN_SHORT_CLOSE, ""]
+    else:
+        lines += ["", IN_SHORT_CLOSE, ""]
+    lines[ovw["start"] - 1:ovw["start"] - 1] = ["", IN_SHORT_OPEN, ""]
+    return "\n".join(lines)
+
+
+def _in_short_marker(tokens: list, i: int) -> str | None:
+    """Which placeholder the paragraph opening at `i` is, if it is one."""
+    if (tokens[i].type == "paragraph_open" and i + 2 < len(tokens)
+            and tokens[i + 1].type == "inline"
+            and tokens[i + 1].content.strip() in (IN_SHORT_OPEN, IN_SHORT_CLOSE)):
+        return tokens[i + 1].content.strip()
+    return None
+
+
+def wrap_in_short(tokens: list) -> bool:
+    """Swap the two placeholders for the block's opening and closing tags, in
+    place. False when they cannot make a block that nests, in which case both
+    are removed and the section binds as it did before the block existed.
+
+    Each must be a paragraph of its own at the top level, the open before the
+    close. The close lands inside a fenced block only when the section reaches
+    one, which check-book.sh's range does not notice either; the placeholder is
+    then scrubbed from the fence so the code reads as written.
+    """
+    found = [(i, _in_short_marker(tokens, i)) for i in range(len(tokens))]
+    found = [(i, m) for i, m in found if m]
+    ok = ([m for _, m in found] == [IN_SHORT_OPEN, IN_SHORT_CLOSE]
+          and all(tokens[i].level == 0 for i, _ in found))
+    stray = any(t.type in ("fence", "code_block")
+                and IN_SHORT_SCRUB_RE.search(t.content) for t in tokens)
+    if not found and not stray:
+        return True
+    for t in tokens:
+        if t.type in ("fence", "code_block"):
+            t.content = IN_SHORT_SCRUB_RE.sub("", t.content)
+    for i, m in reversed(found):
+        if ok:
+            html = ('<section class="in-short">\n' if m == IN_SHORT_OPEN
+                    else "</section>\n")
+            tokens[i:i + 3] = [Token("html_block", "", 0, content=html,
+                                     block=True)]
+        else:
+            del tokens[i:i + 3]
+    return ok
 
 
 def build_endnotes(md, notes: list[tuple[str, str]]) -> str:
@@ -3458,6 +3561,15 @@ blockquote { margin: 0.8em 1.2em; font-style: italic; }
 .callout-body { margin: 0; text-indent: 0; }
 .callout-warning { border-left-color: #8a4b2a; }
 .callout-decide { border-left-color: #2f5d7c; }
+/* The "In short" summary, ruled off as in the PDF. The rules take the text's
+   colour rather than a fixed grey and there is no tint, so a reader's night
+   mode, which recolours text and drops backgrounds, keeps the block's ends. */
+.in-short {
+  margin: 1.2em 0 1.4em; padding: 0.1em 0 0.6em;
+  border-top: 1px solid; border-bottom: 1px solid; page-break-inside: avoid;
+}
+.in-short h2 { margin-top: 0.5em; }
+.in-short p, .in-short + p { text-indent: 0; }
 .endnotes { margin: 1.8em 0 0; padding-top: 0.6em; border-top: 1px solid #d4d4d4; }
 .endnotes-title {
   font-size: 0.75em; font-weight: bold; letter-spacing: 0.06em;
