@@ -44,9 +44,9 @@ An opening with no heading is the normal shape under `guide` and `narration` (`c
 
 ### Acceptance
 
-- [ ] Fixtures for `guide`, `narration` and `primer`, each with a chapter whose opening has no heading, bind with the summary visibly set apart from the opening in the PDF and the EPUB.
-- [ ] The reading edition shows the same boundary with the tags removed.
-- [ ] On every fixture, the binder ends the section where `check-book.sh` does.
-- [ ] A chapter that opens on a heading binds as it does today, apart from the section's new styling.
+- [x] Fixtures for `guide`, `narration` and `primer`, each with a chapter whose opening has no heading, bind with the summary visibly set apart from the opening in the PDF and the EPUB.
+- [x] The reading edition shows the same boundary with the tags removed.
+- [x] On every fixture, the binder ends the section where `check-book.sh` does.
+- [x] A chapter that opens on a heading binds as it does today, apart from the section's new styling.
 
 ## Deferred

@@ -1070,6 +1070,10 @@ def load_chapters(src: Path, book: dict, reading: bool = False,
     return chapters
 
 
+# Below load_chapters rather than above it on purpose: fixtures/display-names
+# runs the source from CODE_SPAN_RE up to `def load_chapters(` under a bare
+# python3, without this file's `from __future__ import annotations`, and on
+# Python 3.9 the `dict[str, str] | None` annotation here would fail there.
 def prepare_chapter(raw: str, rec: dict, reading: bool,
                     displays: dict[str, str] | None) -> tuple[str, str, list]:
     """(the markdown to render, the markdown the term harvest reads, the
