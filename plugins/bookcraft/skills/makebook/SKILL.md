@@ -493,7 +493,7 @@ A chapter that opens on `## In short` (`createbook/reference/chapter-prose.md §
 
 **The block ends where `check-book.sh` ends the section,** because both read the end from the book model (`scripts/book_model.py`): under `primer`, after the section's one paragraph; under `guide` and `narration`, at the first paragraph tag, or else at the first paragraph a provenance mark follows. The end is found before the marks are stripped, so the reading edition shows the same boundary with the tags taken off. A handbook book with neither tags nor marks has no exact end, and its block runs on to the first part heading and so takes in the opening paragraph; `check-book.sh` reports such chapters, and declaring `"tags"` fixes it.
 
-**Existing books need only a rebind.** No chapter changes. Where the section runs on into something the block cannot hold, such as a fenced block, the bind warns, names the file and binds the section as plain paragraphs.
+**Existing books need only a rebind.** No chapter changes. The block is kept only when it adds a boundary and changes nothing it holds. The section's end is a line rule, and a line can end it where the markdown has no block boundary: a summary line that wraps onto a `#`, a tag on the line straight after the summary, a loose list item continued before its mark, or a fenced block or raw `<pre>` with a blank line in it. There the bind warns, names the file and binds the chapter exactly as it did before the block existed.
 
 ## Callouts
 

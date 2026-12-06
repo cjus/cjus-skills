@@ -37,10 +37,14 @@
 # from the binder's HTML, so a block that swallowed an opening paragraph, or
 # stopped short of the summary's last line, shows up as a different number.
 #
-# fence-end/ is the case the block cannot nest: an untagged, unmarked section
-# that check-book.sh runs on into a fenced block, to a line of output that reads
-# as a part heading. The bind warns, sets nothing apart, and prints the fence
-# exactly as written.
+# no-boundary/ and no-boundary-primer/ hold the cases where the section's end
+# is a line the checker stops on but markdown has no block boundary at: a
+# fenced block holding a line that reads as a part heading, a loose list item
+# whose continuation a mark follows, a tag on the line right after the summary,
+# a summary line wrapping onto a "#", and a raw <pre> with a blank line in it.
+# A placeholder there would split a paragraph or a list, or print as text. For
+# each chapter the bind warns and names it, sets nothing apart, and prints
+# exactly what it prints for the chapter with no section at all.
 #
 # Both stylesheets, the PDF's and the EPUB's, have to carry the block's rules,
 # or the block is markup nobody sees. bind/ checks the EPUB a real bind writes.
@@ -80,7 +84,7 @@ for d in "$fx/guide" "$fx/overview" "$fx/primer-overview" "$here/marked"; do
   specs+=("$d=$words")
 done
 
-"$py" - "$binder" "$here/fence-end" "${specs[@]}" <<'PYEOF'
+"$py" - "$binder" "$here/no-boundary" "$here/no-boundary-primer" "${specs[@]}" <<'PYEOF'
 import contextlib, copy, html, importlib.util, io, re, sys
 from pathlib import Path
 
@@ -143,7 +147,7 @@ def unwrap(body):
     return body[:i] + body[i + len(OPEN):j] + body[j + len(CLOSE):]
 
 
-for arg in sys.argv[3:]:
+for arg in sys.argv[4:]:
     folder, words = arg.rsplit("=", 1)
     src = Path(folder)
     name = src.name
@@ -187,20 +191,25 @@ for arg in sys.argv[3:]:
                    f"{name}: the blocks hold the {words} words check-book.sh counts as the section",
                    f"the binder's blocks hold {block_words}")
 
-# The section check-book.sh runs into a fence: no block, a warning, the fence
-# as written.
-src = Path(sys.argv[2])
-book = model.read(src)
-chapters, warned = bind(src, book, False)
-before, _ = bind(src, without_overview(book), False)
-body = chapters[0]["body_html"]
-report("could not be set apart" in warned and "fence-01-" in warned,
-       "fence-end: the bind warns that the section could not be set apart", warned)
-report(OPEN not in body and SENTINEL not in body,
-       "fence-end: nothing is set apart and no placeholder reaches the page")
-report(body == before[0]["body_html"],
-       "fence-end: the chapter binds exactly as it would with no section",
-       f"got:\n{body}")
+# Sections whose end is no block boundary: no block, a warning naming the
+# chapter, and the chapter exactly as it binds with no section.
+for folder in sys.argv[2:4]:
+    src = Path(folder)
+    book = model.read(src)
+    recs = model.chapters(book)
+    report(len(recs) > 0 and all(r["overview"] for r in recs),
+           f"{src.name}: every chapter has a section for the bind to refuse")
+    chapters, warned = bind(src, book, False)
+    before, _ = bind(src, without_overview(book), False)
+    for rec, ch, old in zip(recs, chapters, before):
+        body, name = ch["body_html"], rec["name"]
+        report(f"warning: {name}: the \"In short\" section could not be set apart" in warned,
+               f"{name}: the bind warns that the section could not be set apart", warned)
+        report(OPEN not in body and SENTINEL not in body,
+               f"{name}: nothing is set apart and no placeholder reaches the page")
+        report(body == old["body_html"],
+               f"{name}: the chapter binds exactly as it would with no section",
+               f"got:\n{body}\nwant:\n{old['body_html']}")
 
 css_pdf = Path(sys.argv[1]).read_text(encoding="utf-8")
 report(re.search(r"\.chapter \.in-short \{[^}]*border-top[^}]*border-bottom", css_pdf)

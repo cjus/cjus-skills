@@ -988,6 +988,50 @@ def swap_display_names(text: str, displays: dict[str, str]) -> str:
     return "\n".join(row(ln) for ln in text.split("\n"))
 
 
+def prepare_chapter(raw: str, rec: dict, reading: bool,
+                    displays: dict[str, str] | None) -> tuple[str, str, list]:
+    """(the markdown to render, the markdown the term harvest reads, the
+    header rows moved to endnotes) for one chapter file's text.
+
+    `raw` is the file as written, newlines untranslated, or that text with the
+    "In short" placeholders in it (mark_in_short). Newlines are translated here,
+    as read_text translated them, which everything below expects.
+    """
+    text = raw.replace("\r\n", "\n").replace("\r", "\n")
+    text = PROVENANCE_RE.sub("", text)
+    # The model has already decided whether line 1 is the title, so the body
+    # starts below it exactly when the model took the title from it.
+    if rec["title_from"] == "h1":
+        body_md = "\n".join(text.splitlines()[1:]).strip()
+    else:
+        body_md = text.strip()
+    harvest_md = body_md
+    notes: list[tuple[str, str]] = []
+    if displays:
+        # The header only: the table above the first H2. The prose is held
+        # to display names already (check-book.sh fails a path-like key
+        # there), and a chapter quoting a key in a fenced block is showing
+        # the key on purpose.
+        split = FIRST_H2_RE.search(body_md)
+        cut = split.start() if split else len(body_md)
+        body_md = swap_display_names(body_md[:cut], displays) + body_md[cut:]
+    if reading:
+        body_md = PARA_TAG_RE.sub("", body_md)
+        # Only the chapter header table, which sits under the H1 and above
+        # the first H2. Applied to the whole body this reaches any table
+        # whose first cell happens to read **Draws on** -- a book about
+        # this format has exactly such a table -- and silently relocates
+        # somebody's row into the endnotes. Scoping it to the header keeps
+        # the rest of the chapter's tables the author's.
+        split = FIRST_H2_RE.search(body_md)
+        cut = split.start() if split else len(body_md)
+        head, rest = body_md[:cut], body_md[cut:]
+        notes = [(m.group(1), m.group("body").strip())
+                 for m in HEADER_NOTE_RE.finditer(head)]
+        body_md = HEADER_NOTE_RE.sub("", head) + rest
+    return body_md, harvest_md, notes
+
+
 def load_chapters(src: Path, book: dict, reading: bool = False,
                   displays: dict[str, str] | None = None) -> list[dict]:
     """Chapter records, one per chapter-kind file in the book model's reading
@@ -1022,50 +1066,27 @@ def load_chapters(src: Path, book: dict, reading: bool = False,
             raw = path.read_bytes().decode("utf-8")
         except UnicodeDecodeError:
             sys.exit(f"error: {path} is not UTF-8")
-        # The section's ends go in before anything moves a line, since the
-        # model counts the file as written, and under the handbook profiles the
-        # first provenance mark is what ends it. Newlines are then translated as
-        # read_text translated them, which the rest of the bind expects.
-        text = mark_in_short(raw, rec.get("overview"))
-        text = text.replace("\r\n", "\n").replace("\r", "\n")
-        text = PROVENANCE_RE.sub("", text)
         title = rec["title"]
-        # The model has already decided whether line 1 is the title, so the body
-        # starts below it exactly when the model took the title from it.
-        if rec["title_from"] == "h1":
-            body_md = "\n".join(text.splitlines()[1:]).strip()
-        else:
-            body_md = text.strip()
-        harvest_md = IN_SHORT_LINE_RE.sub("", body_md)
-        notes: list[tuple[str, str]] = []
-        if displays:
-            # The header only: the table above the first H2. The prose is held
-            # to display names already (check-book.sh fails a path-like key
-            # there), and a chapter quoting a key in a fenced block is showing
-            # the key on purpose.
-            split = FIRST_H2_RE.search(body_md)
-            cut = split.start() if split else len(body_md)
-            body_md = swap_display_names(body_md[:cut], displays) + body_md[cut:]
-        if reading:
-            body_md = PARA_TAG_RE.sub("", body_md)
-            # Only the chapter header table, which sits under the H1 and above
-            # the first H2. Applied to the whole body this reaches any table
-            # whose first cell happens to read **Draws on** -- a book about
-            # this format has exactly such a table -- and silently relocates
-            # somebody's row into the endnotes. Scoping it to the header keeps
-            # the rest of the chapter's tables the author's.
-            split = FIRST_H2_RE.search(body_md)
-            cut = split.start() if split else len(body_md)
-            head, rest = body_md[:cut], body_md[cut:]
-            notes = [(m.group(1), m.group("body").strip())
-                     for m in HEADER_NOTE_RE.finditer(head)]
-            body_md = HEADER_NOTE_RE.sub("", head) + rest
+        # The text is prepared twice, as written and with the "In short"
+        # section's ends marked (mark_in_short), and only the marked one can
+        # set the section apart. The marks go in before anything moves a line,
+        # since the model counts the file as written, and under the handbook
+        # profiles the first provenance mark is what ends the section.
+        body_md, harvest_md, notes = prepare_chapter(raw, rec, reading, displays)
+        tokens = md.parse(body_md)
+        if rec.get("overview"):
+            marked_md, _, _ = prepare_chapter(
+                mark_in_short(raw, rec["overview"]), rec, reading, displays)
+            marked = md.parse(marked_md)
+            if wrap_in_short(marked, md.renderer.render(tokens, md.options, {}),
+                             md):
+                tokens = marked
+            else:
+                print(f"warning: {path.name}: the \"In short\" section could not "
+                      "be set apart without changing what it holds, so it binds "
+                      "as ordinary paragraphs", file=sys.stderr)
         # Parsed and rendered in two steps, which is all md.render does, so
         # find_scripts can mark each script's fence before it becomes HTML.
-        tokens = md.parse(body_md)
-        if not wrap_in_short(tokens):
-            print(f"warning: {path.name}: the \"In short\" section could not be "
-                  "set apart, so it binds as ordinary paragraphs", file=sys.stderr)
         scripts, script_gaps = find_scripts(tokens)
         body_html = boxify_callouts(md.renderer.render(tokens, md.options, {}))
         if notes:
@@ -1085,7 +1106,7 @@ def load_chapters(src: Path, book: dict, reading: bool = False,
             "title": title,
             "body_html": body_html,
             "plain": strip_markdown(f"{title}\n\n{harvest_md}"),
-            "fenced": fenced_lines(IN_SHORT_LINE_RE.sub("", body_md)),
+            "fenced": fenced_lines(body_md),
             "scripts": [{"name": sc["name"], "content": sc["content"]}
                         for sc in scripts],
             "script_gaps": script_gaps,
@@ -1149,27 +1170,24 @@ def boxify_callouts(body_html: str) -> str:
 # the book model (scripts/book_model.py:overview_span). Its two ends arrive as
 # file line numbers, so they are marked in the text before anything moves a
 # line: a placeholder paragraph at each end, swapped for the block's tags once
-# markdown-it has parsed the chapter. The swap works on tokens rather than on
-# HTML because only a token says whether a paragraph sits at the top level, and
-# a block opened inside a list or a block quote would not nest.
+# markdown-it has parsed the chapter. The chapter is also rendered unmarked,
+# and the block is kept only when it adds a boundary and changes nothing else
+# (wrap_in_short); otherwise the bind warns and prints the unmarked render,
+# which is what the binder printed before the block existed.
 IN_SHORT_OPEN = "BOOKCRAFT-IN-SHORT-OPEN-7d41c9"
 IN_SHORT_CLOSE = "BOOKCRAFT-IN-SHORT-CLOSE-7d41c9"
-IN_SHORT_LINE_RE = re.compile(
-    rf"^(?:{IN_SHORT_OPEN}|{IN_SHORT_CLOSE})[ \t]*\n?", re.M)
-IN_SHORT_SCRUB_RE = re.compile(rf"\n(?:{IN_SHORT_OPEN}|{IN_SHORT_CLOSE})\n\n?")
+IN_SHORT_TAGS = ('<section class="in-short">\n', "</section>\n")
 
 
-def mark_in_short(raw: str, ovw: dict | None) -> str:
+def mark_in_short(raw: str, ovw: dict) -> str:
     """The chapter's text with a placeholder paragraph at each end of its
-    "## In short" section, or the text unchanged when it has none.
+    "## In short" section.
 
     `ovw` is the model's record: `start` is the heading's line and `end` the
     first line past the section, 0 when it runs to the end of the file. Both
     count the file split on "\\n", as `raw` is. The close goes in first so the
     open's line number still holds.
     """
-    if not ovw:
-        return raw
     lines = raw.split("\n")
     if ovw["end"]:
         lines[ovw["end"] - 1:ovw["end"] - 1] = ["", IN_SHORT_CLOSE, ""]
@@ -1188,36 +1206,31 @@ def _in_short_marker(tokens: list, i: int) -> str | None:
     return None
 
 
-def wrap_in_short(tokens: list) -> bool:
-    """Swap the two placeholders for the block's opening and closing tags, in
-    place. False when they cannot make a block that nests, in which case both
-    are removed and the section binds as it did before the block existed.
+def wrap_in_short(tokens: list, plain_html: str, md) -> bool:
+    """Swap the placeholders in a marked chapter's tokens for the block's tags,
+    in place, and say whether the result can be bound.
 
-    Each must be a paragraph of its own at the top level, the open before the
-    close. The close lands inside a fenced block only when the section reaches
-    one, which check-book.sh's range does not notice either; the placeholder is
-    then scrubbed from the fence so the code reads as written.
+    `plain_html` is the same chapter rendered with no placeholders. The block
+    is kept only when taking its two tags away gives exactly that HTML, so the
+    block adds a boundary and changes nothing it holds. The model's end is the
+    checker's line rule, and a line can end the section where the markdown has
+    no block boundary: a summary line that wraps onto a "#", a loose list item
+    whose continuation a mark follows, a raw <pre> or a fence with a blank line
+    in it. There a placeholder splits a paragraph or a list, or prints as text,
+    and the comparison refuses the block rather than the page showing it.
     """
-    found = [(i, _in_short_marker(tokens, i)) for i in range(len(tokens))]
-    found = [(i, m) for i, m in found if m]
-    ok = ([m for _, m in found] == [IN_SHORT_OPEN, IN_SHORT_CLOSE]
-          and all(tokens[i].level == 0 for i, _ in found))
-    stray = any(t.type in ("fence", "code_block")
-                and IN_SHORT_SCRUB_RE.search(t.content) for t in tokens)
-    if not found and not stray:
-        return True
-    for t in tokens:
-        if t.type in ("fence", "code_block"):
-            t.content = IN_SHORT_SCRUB_RE.sub("", t.content)
+    found = [(i, m) for i in range(len(tokens))
+             if (m := _in_short_marker(tokens, i))]
+    if [m for _, m in found] != [IN_SHORT_OPEN, IN_SHORT_CLOSE]:
+        return False
     for i, m in reversed(found):
-        if ok:
-            html = ('<section class="in-short">\n' if m == IN_SHORT_OPEN
-                    else "</section>\n")
-            tokens[i:i + 3] = [Token("html_block", "", 0, content=html,
-                                     block=True)]
-        else:
-            del tokens[i:i + 3]
-    return ok
+        tag = IN_SHORT_TAGS[0] if m == IN_SHORT_OPEN else IN_SHORT_TAGS[1]
+        tokens[i:i + 3] = [Token("html_block", "", 0, content=tag, block=True)]
+    html = md.renderer.render(tokens, md.options, {})
+    i = html.index(IN_SHORT_TAGS[0])
+    j = html.index(IN_SHORT_TAGS[1], i)
+    return (html[:i] + html[i + len(IN_SHORT_TAGS[0]):j]
+            + html[j + len(IN_SHORT_TAGS[1]):]) == plain_html
 
 
 def build_endnotes(md, notes: list[tuple[str, str]]) -> str:
