@@ -988,50 +988,6 @@ def swap_display_names(text: str, displays: dict[str, str]) -> str:
     return "\n".join(row(ln) for ln in text.split("\n"))
 
 
-def prepare_chapter(raw: str, rec: dict, reading: bool,
-                    displays: dict[str, str] | None) -> tuple[str, str, list]:
-    """(the markdown to render, the markdown the term harvest reads, the
-    header rows moved to endnotes) for one chapter file's text.
-
-    `raw` is the file as written, newlines untranslated, or that text with the
-    "In short" placeholders in it (mark_in_short). Newlines are translated here,
-    as read_text translated them, which everything below expects.
-    """
-    text = raw.replace("\r\n", "\n").replace("\r", "\n")
-    text = PROVENANCE_RE.sub("", text)
-    # The model has already decided whether line 1 is the title, so the body
-    # starts below it exactly when the model took the title from it.
-    if rec["title_from"] == "h1":
-        body_md = "\n".join(text.splitlines()[1:]).strip()
-    else:
-        body_md = text.strip()
-    harvest_md = body_md
-    notes: list[tuple[str, str]] = []
-    if displays:
-        # The header only: the table above the first H2. The prose is held
-        # to display names already (check-book.sh fails a path-like key
-        # there), and a chapter quoting a key in a fenced block is showing
-        # the key on purpose.
-        split = FIRST_H2_RE.search(body_md)
-        cut = split.start() if split else len(body_md)
-        body_md = swap_display_names(body_md[:cut], displays) + body_md[cut:]
-    if reading:
-        body_md = PARA_TAG_RE.sub("", body_md)
-        # Only the chapter header table, which sits under the H1 and above
-        # the first H2. Applied to the whole body this reaches any table
-        # whose first cell happens to read **Draws on** -- a book about
-        # this format has exactly such a table -- and silently relocates
-        # somebody's row into the endnotes. Scoping it to the header keeps
-        # the rest of the chapter's tables the author's.
-        split = FIRST_H2_RE.search(body_md)
-        cut = split.start() if split else len(body_md)
-        head, rest = body_md[:cut], body_md[cut:]
-        notes = [(m.group(1), m.group("body").strip())
-                 for m in HEADER_NOTE_RE.finditer(head)]
-        body_md = HEADER_NOTE_RE.sub("", head) + rest
-    return body_md, harvest_md, notes
-
-
 def load_chapters(src: Path, book: dict, reading: bool = False,
                   displays: dict[str, str] | None = None) -> list[dict]:
     """Chapter records, one per chapter-kind file in the book model's reading
@@ -1112,6 +1068,50 @@ def load_chapters(src: Path, book: dict, reading: bool = False,
             "script_gaps": script_gaps,
         })
     return chapters
+
+
+def prepare_chapter(raw: str, rec: dict, reading: bool,
+                    displays: dict[str, str] | None) -> tuple[str, str, list]:
+    """(the markdown to render, the markdown the term harvest reads, the
+    header rows moved to endnotes) for one chapter file's text.
+
+    `raw` is the file as written, newlines untranslated, or that text with the
+    "In short" placeholders in it (mark_in_short). Newlines are translated here,
+    as read_text translated them, which everything below expects.
+    """
+    text = raw.replace("\r\n", "\n").replace("\r", "\n")
+    text = PROVENANCE_RE.sub("", text)
+    # The model has already decided whether line 1 is the title, so the body
+    # starts below it exactly when the model took the title from it.
+    if rec["title_from"] == "h1":
+        body_md = "\n".join(text.splitlines()[1:]).strip()
+    else:
+        body_md = text.strip()
+    harvest_md = body_md
+    notes: list[tuple[str, str]] = []
+    if displays:
+        # The header only: the table above the first H2. The prose is held
+        # to display names already (check-book.sh fails a path-like key
+        # there), and a chapter quoting a key in a fenced block is showing
+        # the key on purpose.
+        split = FIRST_H2_RE.search(body_md)
+        cut = split.start() if split else len(body_md)
+        body_md = swap_display_names(body_md[:cut], displays) + body_md[cut:]
+    if reading:
+        body_md = PARA_TAG_RE.sub("", body_md)
+        # Only the chapter header table, which sits under the H1 and above
+        # the first H2. Applied to the whole body this reaches any table
+        # whose first cell happens to read **Draws on** -- a book about
+        # this format has exactly such a table -- and silently relocates
+        # somebody's row into the endnotes. Scoping it to the header keeps
+        # the rest of the chapter's tables the author's.
+        split = FIRST_H2_RE.search(body_md)
+        cut = split.start() if split else len(body_md)
+        head, rest = body_md[:cut], body_md[cut:]
+        notes = [(m.group(1), m.group("body").strip())
+                 for m in HEADER_NOTE_RE.finditer(head)]
+        body_md = HEADER_NOTE_RE.sub("", head) + rest
+    return body_md, harvest_md, notes
 
 
 # The four callout labels of the guide profile
