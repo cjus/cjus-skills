@@ -182,6 +182,12 @@ file_num=()
 file_title_from=()
 file_title_line=()
 file_title=()
+# Where each file's "## In short" section starts and stops, in file lines, from
+# book_model.py:overview_of. 0 and 0 when the file has no section; an end of 0
+# with a start means the section runs to the end of the file.
+file_ovw_start=()
+file_ovw_end=()
+file_ovw_how=()
 # A file's name problems, one per line as <name><TAB><rule><TAB><text>.
 model_problems=""
 # The chapter numbers a glossary's (ch. N) may name, space-delimited for an
@@ -227,7 +233,21 @@ while IFS=$'\t' read -r row f1 f2 f3 f4 f5 f6 f7 f8; do
       file_title_from+=("$f5")
       file_title_line+=("$f6")
       file_title+=("$f8")
+      file_ovw_start+=(0)
+      file_ovw_end+=(0)
+      file_ovw_how+=(none)
       [ "$f1" = chapter ] && chapter_numbers="$chapter_numbers$f2 "
+      ;;
+    # The model sends a file's overview row right after its file row.
+    overview)
+      last=$((${#chapters[@]} - 1))
+      if [ "$last" -lt 0 ] || [ "${chapters[$last]}" != "$dir/$f1" ]; then
+        echo "error: book_model.py sent an overview row for $f1 out of order" >&2
+        exit 2
+      fi
+      file_ovw_start[$last]=$f2
+      file_ovw_end[$last]=$f3
+      file_ovw_how[$last]=$f4
       ;;
     problem)
       model_problems="$model_problems$f1"$'\t'"$f2"$'\t'"$f3"$'\n'
@@ -430,42 +450,64 @@ for i in "${!chapters[@]}"; do
   # the failure a number here could not catch anyway.
   # Headings count as prose, unchanged, because they are sentences a reader reads.
   # Where the overview section starts and stops, computed once for every sweep
-  # below rather than three times inside them. Its start is the heading. Its end
-  # is the chapter's opening paragraph, and finding that is the whole difficulty:
-  # the opening paragraph carries no heading of its own, so the next H2 is the
-  # part heading below it and stopping there would swallow it.
+  # below rather than three times inside them. The book model finds both
+  # (../../../scripts/book_model.py:overview_span), because /makebook sets the
+  # same range apart on the page and the two must end the section on the same
+  # line (#145). Its start is the heading. Its end is the chapter's opening
+  # paragraph, and finding that is the whole difficulty: the opening paragraph
+  # carries no heading of its own, so the next H2 is the part heading below it
+  # and stopping there would swallow it.
   #
-  # Three things can mark it, in whichever order they arrive. A paragraph tag is
-  # exact, and the opening paragraph carries the chapter's first one. Failing
-  # that, a provenance mark names the paragraph immediately above it, and the
-  # overview carries none, so the first marked paragraph is the opening one. The
-  # next H2 is the last resort. A book with neither tags nor marks lands there
-  # and counts its opening paragraph in the overview figure, which costs a
-  # reported number and no check: with nothing to tag and nothing to mark, the
-  # two sweeps that care have nothing to exempt.
+  # Under the handbook profiles three things can mark it, in whichever order
+  # they arrive: a paragraph tag, then the first paragraph a provenance mark
+  # follows, then the next H2 as the last resort. A book with neither tags nor
+  # marks lands there and counts its opening paragraph in the overview figure,
+  # which costs a reported number and no check: with nothing to tag and nothing
+  # to mark, the two sweeps that care have nothing to exempt. Under primer the
+  # section is one paragraph, so its end is exact.
+  #
   # Recognising the section is structural, and the declaration is not part of
   # it. "## In short" is the section when it is the first H2 and the chapter
-  # header table is the last thing with content before it, because a normal
+  # header table is the last thing with content before it (under primer, which
+  # has no header table, when nothing with content is), because a normal
   # chapter has its opening paragraph in that gap and a part heading cannot sit
   # there. A book that uses those two words for an ordinary part heading later
-  # on fails both tests and is counted and swept exactly as it was.
+  # on fails both tests and is counted and swept exactly as it was. It stays
+  # structural so a book is swept the same whether or not it remembered to
+  # declare the section.
   #
-  # Structural rather than declared. It was made so when book.json could be read
-  # only where jq ran, and a declared book failed on a machine without jq: the
-  # key read as absent, the section became ordinary prose, and every paragraph
-  # in it was reported as missing its tag. The book model now always reads the
-  # declaration, and the test stays structural, so a book is swept the same
-  # whether or not it remembered to declare the section.
-  #
-  # A primer chapter has no header table (../reference/primer.md § Shape and
-  # length), so there the test is that nothing with content sits between the H1
-  # and the heading. A primer section heading can open a chapter, so the gap
-  # being empty is not by itself enough; the heading's two words are what make
-  # it the section, the same as under the other profiles.
-  ovw_seen=0
+  # The model counts in file lines and the sweeps in body lines, so the range
+  # moves up by the lines above the body: through the H1, or line 1 when there
+  # is none, which is where the body was cut above.
   ovw_present=0
   ovw_start=0
   ovw_end=0
+  if [ "${file_ovw_start[$i]}" -gt 0 ]; then
+    if [ "${file_title_from[$i]}" = h1 ]; then
+      ovw_offset=${file_title_line[$i]}
+    else
+      ovw_offset=1
+    fi
+    ovw_present=1
+    ovw_start=$((${file_ovw_start[$i]} - ovw_offset))
+    if [ "${file_ovw_end[$i]}" -gt 0 ]; then
+      ovw_end=$((${file_ovw_end[$i]} - ovw_offset))
+    fi
+    # Under the handbook profiles a section ended by a part heading, or by
+    # nothing at all, holds the chapter's opening paragraph or the whole
+    # chapter, and both are disclosed, because a figure that quietly moved reads
+    # exactly like a figure that was measured. A primer's end is exact either
+    # way.
+    if [ "$profile" != primer ]; then
+      case "${file_ovw_how[$i]}" in
+        heading|eof) ovw_fallback=$((ovw_fallback + 1)) ;;
+      esac
+    fi
+  fi
+  # What the diagnostics below need to say why a heading is not the section:
+  # whether the heading is there at all, which H2 came first, and the last line
+  # with content above it. They explain the model's answer and never override it.
+  ovw_seen=0
   if printf '%s\n' "$body" | grep -qE "^[[:space:]]*${ovw_heading}[[:space:]]*\$"; then
     ovw_seen=1
     ovw_first_h2=$(printf '%s\n' "$body" | grep -E '^[[:space:]]*## ' | head -n 1 | sed -E 's/[[:space:]]+$//;s/^[[:space:]]+//')
@@ -474,52 +516,6 @@ for i in "${!chapters[@]}"; do
     # on the line right after the H1, which a primer allows, ran the range to
     # the end of the file and read the chapter's last line as what came before.
     ovw_before=$(printf '%s\n' "$body" | awk -v h="$ovw_heading" '{ t = $0; sub(/^[[:space:]]+/, "", t); sub(/[[:space:]]+$/, "", t) } t == h { exit } { print }' | grep -vE '^[[:space:]]*$' | tail -n 1)
-    if [ "$ovw_first_h2" = "$ovw_heading" ]; then
-      if [ "$profile" = primer ]; then
-        [ -z "$ovw_before" ] && ovw_present=1
-      elif printf '%s' "$ovw_before" | grep -qE '^[[:space:]]*\|'; then
-        ovw_present=1
-      fi
-    fi
-  fi
-  # Under the primer profile the section is one paragraph and nothing else
-  # (../reference/primer.md § In short), so its end is exact: the blank line
-  # after that paragraph, or a heading or mark that arrives first. The search
-  # for a tag or a mark below would land inside a fenced block when a primer
-  # opens on a screen of output with a blank line in it, and a primer may open on a
-  # section heading, so ending at the next H2 is not the fallback there that it
-  # is under the handbook profiles.
-  if [ "$ovw_present" -eq 1 ] && [ "$profile" = primer ]; then
-    ovw_start=$(printf '%s\n' "$body" | grep -nE "^[[:space:]]*${ovw_heading}[[:space:]]*\$" | head -n 1 | cut -d: -f1)
-    ovw_end=$(printf '%s\n' "$body" | awk -v start="$ovw_start" '
-      NR <= start { next }
-      /^[[:space:]]*(#|<!--|```)/ { print NR; found = 1; exit }
-      /^[[:space:]]*$/ { if (seen) { print NR; found = 1; exit } next }
-      { seen = 1 }
-      END { if (!found) print 0 }
-    ')
-  elif [ "$ovw_present" -eq 1 ]; then
-    ovw_start=$(printf '%s\n' "$body" | grep -nE "^[[:space:]]*${ovw_heading}[[:space:]]*\$" | head -n 1 | cut -d: -f1)
-    ovw_end=$(printf '%s\n' "$body" | awk -v start="$ovw_start" '
-      NR <= start { next }
-      /^[[:space:]]*## / { print NR; found = 1; exit }
-      /^\[A?[0-9]+-[0-9]+[a-z]?\] / { print NR; found = 1; exit }
-      /^[[:space:]]*<!--/ { if (pstart) { print pstart; found = 1; exit } next }
-      /^[[:space:]]*$/ { pstart = 0; next }
-      { if (!pstart) pstart = NR; next }
-      END { if (!found) print 0 }
-    ')
-    # Which of the three marked the end, and whether anything did. A part
-    # heading means neither a tag nor a mark was found first, so the chapter's
-    # opening paragraph sits inside the range. Nothing at all means the range
-    # runs to the end of the file and swallows the whole chapter, which shows up
-    # as a chapter reporting almost no prose. Both are disclosed, because a
-    # figure that quietly moved reads exactly like a figure that was measured.
-    if [ "$ovw_end" -eq 0 ]; then
-      ovw_fallback=$((ovw_fallback + 1))
-    elif printf '%s\n' "$body" | sed -n "${ovw_end}p" | grep -qE '^[[:space:]]*## '; then
-      ovw_fallback=$((ovw_fallback + 1))
-    fi
   fi
 
   # The overview is a third figure, kept apart from both. It is a summary of the
