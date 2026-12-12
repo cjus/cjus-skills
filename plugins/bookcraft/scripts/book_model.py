@@ -13,9 +13,12 @@ instead, so a rule about what a file is gets written once.
 
 It answers at the file level, each `.md` file's kind, number, label, part and
 title, plus two rules every reader of a line shares: what a fence is (`Fence`)
-and what a whole-line provenance mark is (`MARK_LINE`). What else sits inside a
-chapter (paragraph tags, which paragraph a mark covers) is still each tool's
-own business; #72 settled that as D1 (`changelog/72-*/CHANGELOG.md`).
+and what a whole-line provenance mark is (`MARK_LINE`). One rule reaches inside
+a chapter: where its "## In short" section starts and stops (`overview_span`),
+because the checker measures that range and the binder sets it apart on the
+page, and the two must agree (#145). What else sits inside a chapter
+(paragraph tags, which paragraph a mark covers) is still each tool's own
+business; #72 settled that as D1 (`changelog/72-*/CHANGELOG.md`).
 
 The rules, as settled on #82 (`changelog/82-*/CHANGELOG.md`, R1 to R10):
 
@@ -306,9 +309,144 @@ def title_of(path: pathlib.Path) -> tuple[str, str, int, str | None]:
     return prettify(path.stem), "filename", 0, None
 
 
+# ---------------------------------------------------------------------------
+# The "## In short" section: where it starts and where it stops
+# ---------------------------------------------------------------------------
+#
+# check-book.sh and the binder both need the section's end, and neither may
+# find it alone: the checker counts and sweeps the section by its range, and
+# the binder sets the same range apart on the page (#145). Before the binder
+# drew the section, a range only the checker knew could not be wrong where a
+# reader would see it. Now a binder that ended the section one paragraph late
+# would print the chapter's opening as the summary's second paragraph, which is
+# the defect #145 fixed, so the end is written once, here.
+#
+# Ported from check-book.sh's awk unchanged, including what it does not do:
+# the presence test reads every line, fenced or not, and the handbook end takes
+# any comment line as a mark. Lines split on "\n" alone and keep a trailing
+# "\r", as awk's do, and whitespace is ASCII, as awk's [[:space:]] is.
+
+OVERVIEW_HEADING = "## In short"
+PROFILES = ("narration", "guide", "primer")
+
+_WS = " \t\n\r\f\v"
+_OVERVIEW_LINE = re.compile(r"[ \t\n\r\f\v]*" + re.escape(OVERVIEW_HEADING)
+                            + r"[ \t\n\r\f\v]*")
+_H2 = re.compile(r"[ \t\n\r\f\v]*## ")
+_BLANK = re.compile(r"[ \t\n\r\f\v]*")
+_TABLE_ROW = re.compile(r"[ \t\n\r\f\v]*\|")
+_COMMENT = re.compile(r"[ \t\n\r\f\v]*<!--")
+_TAG = re.compile(r"\[A?[0-9]+-[0-9]+[a-z]?\] ")
+_PRIMER_STOP = re.compile(r"[ \t\n\r\f\v]*(#|<!--|```)")
+
+
+def profile_of(cfg: dict) -> str | None:
+    """The profile book.json names, narration when it names none, or None when
+    it names something check-book.sh refuses."""
+    val = cfg.get("profile")
+    if val is None or val is False or val == "":
+        return "narration"
+    return val if isinstance(val, str) and val in PROFILES else None
+
+
+def overview_span(body: list[str], profile: str) -> dict | None:
+    """Where the section sits in a chapter body, or None when it has none.
+
+    `body` is the chapter's lines below its H1, as check-book.sh holds them.
+    The result's `start` is the heading's line and `end` the first line past
+    the section, both counted from 1 in `body`, with `end` 0 when the section
+    runs to the end of the chapter. `how` names what ended it.
+
+    The heading is the section when it is the first H2 and, under primer,
+    nothing with content sits above it, or, under the handbook profiles, the
+    chapter header table is the last thing above it. A chapter's opening
+    paragraph has no heading of its own, so the next H2 is the part heading
+    below that paragraph and cannot be the end:
+
+    - Under primer the section is one paragraph, so it ends at the blank line
+      after that paragraph (`blank`), or at a heading, a comment or a fence
+      that arrives first (`heading`, `mark`, `fence`).
+    - Under guide and narration it ends where the opening paragraph starts:
+      at the first paragraph tag (`tag`), or at the first paragraph a comment
+      line follows, since the overview carries no provenance mark (`mark`).
+      The next H2 is the last resort (`heading`), and reaching it means the
+      opening paragraph sits inside the range.
+    """
+    starts = [n for n, line in enumerate(body, 1) if _OVERVIEW_LINE.fullmatch(line)]
+    if not starts:
+        return None
+    start = starts[0]
+    first_h2 = next((ln.strip(_WS) for ln in body if _H2.match(ln)), None)
+    if first_h2 != OVERVIEW_HEADING:
+        return None
+    before = [ln for ln in body[:start - 1] if not _BLANK.fullmatch(ln)]
+    if profile == "primer":
+        if before:
+            return None
+    elif not (before and _TABLE_ROW.match(before[-1])):
+        return None
+
+    if profile == "primer":
+        seen = False
+        for n in range(start + 1, len(body) + 1):
+            line = body[n - 1]
+            m = _PRIMER_STOP.match(line)
+            if m:
+                how = {"#": "heading", "<!--": "mark", "```": "fence"}[m.group(1)]
+                return {"start": start, "end": n, "how": how}
+            if _BLANK.fullmatch(line):
+                if seen:
+                    return {"start": start, "end": n, "how": "blank"}
+                continue
+            seen = True
+        return {"start": start, "end": 0, "how": "eof"}
+
+    pstart = 0
+    for n in range(start + 1, len(body) + 1):
+        line = body[n - 1]
+        if _H2.match(line):
+            return {"start": start, "end": n, "how": "heading"}
+        if _TAG.match(line):
+            return {"start": start, "end": n, "how": "tag"}
+        if _COMMENT.match(line):
+            if pstart:
+                return {"start": start, "end": pstart, "how": "mark"}
+            continue
+        if _BLANK.fullmatch(line):
+            pstart = 0
+            continue
+        if not pstart:
+            pstart = n
+    return {"start": start, "end": 0, "how": "eof"}
+
+
+def body_offset(title_line: int) -> int:
+    """How many file lines sit above the body: through the H1, or line 1 when
+    the chapter has none, which is where check-book.sh starts it."""
+    return title_line if title_line else 1
+
+
+def overview_of(text: str, title_line: int, profile: str) -> dict | None:
+    """`overview_span` for a whole chapter file, counted in the file's lines.
+
+    `text` is the file as written, newlines untranslated. The body is cut as
+    check-book.sh cuts it, with trailing newlines dropped as its command
+    substitution drops them, so a section running to the end of the file ends
+    at 0 in both.
+    """
+    offset = body_offset(title_line)
+    cut = "\n".join(text.split("\n")[offset:]).rstrip("\n")
+    span = overview_span(cut.split("\n") if cut else [], profile)
+    if span is None:
+        return None
+    return {"start": span["start"] + offset,
+            "end": span["end"] + offset if span["end"] else 0,
+            "how": span["how"]}
+
+
 def read(folder) -> dict:
     """The model of a book folder: book.json, every `.md` file one level down,
-    and each chapter-kind file's title."""
+    and each chapter-kind file's title and "## In short" section."""
     folder = pathlib.Path(folder)
     if not folder.is_dir():
         raise ModelError(f"{folder} is not a directory")
@@ -317,12 +455,18 @@ def read(folder) -> dict:
     book = classify(names, cfg)
     book["folder"] = str(folder)
     book["config"] = cfg
+    profile = profile_of(cfg)
     for rec in chapters(book):
+        path = folder / rec["name"]
         (rec["title"], rec["title_from"], rec["title_line"],
-         problem) = title_of(folder / rec["name"])
+         problem) = title_of(path)
         if problem:
             book["problems"].append({"file": rec["name"], "rule": "encoding",
                                      "text": problem})
+        rec["overview"] = None
+        if profile and not problem:
+            rec["overview"] = overview_of(path.read_bytes().decode("utf-8"),
+                                          rec["title_line"], profile)
     return book
 
 
@@ -372,7 +516,12 @@ def chapter_numbers(book: dict) -> set[int]:
 #   source   <key> <1 when it has a display name, else 0>
 #   file     <kind> <number> <position> <1|0 conforms> <h1|filename>
 #            <the H1's line, or 0> <name> <title>
+#   overview <name> <start> <end> <how>
 #   problem  <name> <name|zero|position|encoding> <text>
+#
+# An overview row follows its file's row, only when the file has the section,
+# and carries `overview_of`'s figures: file line numbers, `end` 0 for a section
+# that runs to the end of the file.
 #
 # The declarations check-book.sh validates itself. Each is handed over as jq's
 # `tostring` printed it, so the script's validation reads the value it always
@@ -416,6 +565,10 @@ def tsv_rows(book: dict) -> list[list[str]]:
                      "1" if f["conforms"] else "0", f["title_from"],
                      str(f["title_line"]), f["name"],
                      UNSAFE.sub(" ", f["title"])])
+        ovw = f.get("overview")
+        if ovw:
+            rows.append(["overview", f["name"], str(ovw["start"]), str(ovw["end"]),
+                         ovw["how"]])
     for p in book["problems"]:
         rows.append(["problem", p["file"], p["rule"], p["text"]])
     return rows

@@ -168,6 +168,28 @@ else
   report 1 "as declared: the EPUB has no rasterised cover art: $art"
 fi
 
+# The "In short" block (#145) reaches the EPUB a real bind writes, closing
+# right before the chapter's opening paragraph, and its stylesheet rules it
+# off. in-short/ pins the block's every case without a bind; this is the one
+# check that the EPUB writer carries it through.
+in_short=$("$py" - "$epub" <<'EOF' 2>&1
+import re, sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+chap = z.read("EPUB/chap_001.xhtml").decode("utf-8")
+if not re.search(r'<section class="in-short">\s*<h2>In short</h2>.*?</section>\s*<p>\[1-1\] ',
+                 chap, re.S):
+    sys.exit("EPUB/chap_001.xhtml has no In short block closing before [1-1]")
+css = "".join(z.read(n).decode("utf-8") for n in z.namelist() if n.endswith(".css"))
+if not re.search(r"\.in-short \{[^}]*border-top[^}]*border-bottom", css):
+    sys.exit("the EPUB's stylesheet does not rule the block off")
+EOF
+); rc=$?
+if [ "$rc" -eq 0 ]; then
+  report 0 "as declared: the EPUB sets chapter 1's \"In short\" apart, closing before its opening paragraph"
+else
+  report 1 "as declared: $in_short"
+fi
+
 # outline_is <label> <pdf> <expected tree>: compares the PDF's outline with the
 # tree given, one entry a line, four spaces a level. "- " marks a collapsed
 # entry with entries beneath it and "+ " an expanded one; a leaf has neither.
